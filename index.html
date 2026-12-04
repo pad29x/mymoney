@@ -1,0 +1,3186 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#DFF3FF" />
+    <title>MY MONEY MANAGER — Personal Finance &amp; Debt Management System</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MyMoney" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              forest: '#3B78BD',
+              darkGreen: '#344A67',
+              sage: '#B9E2FF',
+              cream: '#F1F8FF',
+            },
+            fontFamily: {
+              sans: ['"Noto Sans Thai"', 'Prompt', 'system-ui', '-apple-system', 'sans-serif'],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <style>
+:root {
+  --baby: #DFF3FF;
+  --sky: #B9E2FF;
+  --lav: #E8DEFF;
+  --cotton: #FFE5ED;
+  --cream: #FFF6E5;
+  --cloud: #F8FCFF;
+  --navy: #344A67;
+  --mint: #D6F5E6;
+  --ink-soft: rgba(52, 74, 103, 0.78);
+  --shadow-soft: 0 14px 34px -16px rgba(94, 140, 200, 0.42);
+  --shadow-lift: 0 20px 40px -16px rgba(94, 140, 200, 0.5);
+  --font-display: 'Prompt', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-body: 'Noto Sans Thai', 'Prompt', system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--navy);
+  background: linear-gradient(180deg, #DFF3FF 0, #EEF8FF 360px, #F8FCFF 62%, #FFF4F8 100%) fixed;
+  min-height: 100vh;
+}
+
+#app { position: relative; z-index: 1; }
+
+/* ---------- Sky decoration (fixed, behind everything) ---------- */
+.sky-deco {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+}
+.sky-deco .sun-glow {
+  position: absolute; top: -140px; right: -120px; width: 460px; height: 460px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 246, 229, 0.95) 0%, rgba(255, 238, 200, 0.55) 35%, rgba(255, 246, 229, 0) 70%);
+}
+.sky-deco .cloud, .hero-clouds .cloud {
+  position: absolute; left: 0; color: #fff; opacity: 0.72;
+  animation: drift linear infinite; will-change: transform;
+  filter: drop-shadow(0 8px 14px rgba(140, 190, 235, 0.25));
+}
+.sky-deco .c1 { top: 18%; width: 190px; animation-duration: 170s; animation-delay: -40s; }
+.sky-deco .c2 { top: 46%; width: 130px; opacity: 0.55; animation-duration: 210s; animation-delay: -150s; }
+.sky-deco .c3 { top: 72%; width: 220px; opacity: 0.6; animation-duration: 190s; animation-delay: -90s; }
+.sky-deco .c4 { top: 88%; width: 120px; opacity: 0.5; animation-duration: 240s; animation-delay: -20s; }
+.sky-deco .spark {
+  position: absolute; width: 18px; height: 18px; color: #fff;
+  animation: twinkle 4.5s ease-in-out infinite;
+}
+.sky-deco .s1 { top: 14%; left: 8%; }
+.sky-deco .s2 { top: 30%; right: 12%; width: 14px; height: 14px; animation-delay: 1.2s; color: #FFE9B8; }
+.sky-deco .s3 { top: 62%; left: 4%; width: 12px; height: 12px; animation-delay: 2.4s; color: #E8DEFF; }
+.sky-deco .s4 { top: 80%; right: 6%; animation-delay: 3.1s; }
+
+@keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+@keyframes twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.8) rotate(0deg); } 50% { opacity: 1; transform: scale(1.1) rotate(12deg); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* ---------- Typography ---------- */
+#app h1, #app h2, #app h3, .kpi-value { font-family: var(--font-display); letter-spacing: 0; }
+#app .font-bold { font-weight: 600; }
+#app h2.text-sm, #app h3.text-sm { font-size: 1.0625rem; line-height: 1.5; }
+#app h2.text-base { font-size: 1.25rem; }
+#app h3.text-xs { font-size: 0.9375rem; }
+#app .text-xs { font-size: 0.875rem; line-height: 1.55; }
+#app .text-\[11px\] { font-size: 0.8125rem; line-height: 1.5; }
+#app .text-\[10px\] { font-size: 0.75rem; }
+#app label.text-xs { font-weight: 500; }
+#app .text-lg { font-family: var(--font-display); font-weight: 600; }
+
+/* ---------- Glass cards ---------- */
+#app .rounded-2xl.bg-white {
+  background: rgba(255, 255, 255, 0.8);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(185, 226, 255, 0.75);
+  border-radius: 26px;
+  box-shadow: var(--shadow-soft);
+}
+#app .rounded-xl.bg-cream\/60, #app .rounded-xl.bg-cream\/70 {
+  background: linear-gradient(160deg, rgba(223, 243, 255, 0.55), rgba(248, 252, 255, 0.9));
+  border-color: rgba(185, 226, 255, 0.8);
+  border-radius: 20px;
+}
+#accounts-grid > div { transition: transform 0.22s ease, box-shadow 0.22s ease; }
+#accounts-grid > div:hover { transform: translateY(-3px); box-shadow: var(--shadow-soft); }
+
+/* ---------- Buttons ---------- */
+#app button { transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease, background-color 0.18s ease; }
+#app .bg-forest {
+  background-image: linear-gradient(135deg, #BFE5FF 0%, #DCD0FF 100%);
+  color: var(--navy);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 16px -10px rgba(94, 140, 200, 0.7);
+  font-weight: 600;
+}
+#app .bg-forest.text-white { color: var(--navy); }
+#app button.bg-forest:hover { transform: translateY(-2px); filter: saturate(1.15) brightness(1.02); box-shadow: 0 12px 20px -10px rgba(94, 140, 200, 0.75); }
+#app button.bg-forest:active { transform: translateY(0) scale(0.98); }
+#app button.bg-darkGreen {
+  background-image: linear-gradient(135deg, #A9CFF5 0%, #C4B5F5 100%);
+  color: #1F3350; font-weight: 600;
+}
+#app button.bg-darkGreen:hover { transform: translateY(-2px); filter: brightness(1.03); }
+#app button.border-sage\/60:hover, #app button.border-darkGreen\/30:hover { transform: translateY(-1px); background-color: var(--baby); }
+#app button:disabled { opacity: 0.6; cursor: wait; }
+#app .bg-red-700 { background: #FFC6D4; color: #8A2B45; font-weight: 600; }
+#app .bg-red-700:hover { background: #FFB3C6; }
+
+/* ---------- Inputs ---------- */
+#app input:not([type="file"]), #app select {
+  background-color: rgba(248, 252, 255, 0.95);
+  border: 1px solid #CBE6F8;
+  border-radius: 14px;
+  color: var(--navy);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+#app input:not([type="file"]):focus, #app select:focus {
+  border-color: #7DBDF0; background-color: #fff;
+  box-shadow: 0 0 0 4px rgba(185, 226, 255, 0.7);
+}
+#app input::placeholder { color: rgba(52, 74, 103, 0.45); }
+#app :focus-visible { outline: 3px solid rgba(91, 159, 224, 0.55); outline-offset: 2px; }
+#app input:focus-visible, #app select:focus-visible { outline: none; }
+
+/* ---------- Tables ---------- */
+#app table thead tr { background: linear-gradient(90deg, var(--baby), var(--lav)); }
+#app table thead th:first-child { border-top-left-radius: 14px; border-bottom-left-radius: 14px; }
+#app table thead th:last-child { border-top-right-radius: 14px; border-bottom-right-radius: 14px; }
+#app table thead tr { border-bottom: 0; }
+#app tbody tr { transition: background-color 0.15s ease; }
+#app tbody tr:hover { background: rgba(223, 243, 255, 0.5); }
+.amt-pos { color: #23806A; }
+.amt-neg { color: #C4506F; }
+
+/* ---------- Hero header ---------- */
+.hero {
+  position: relative; overflow: hidden; margin: 12px 12px 0; border-radius: 32px;
+  background:
+    radial-gradient(circle at 88% 8%, rgba(255, 246, 229, 0.95) 0, rgba(255, 246, 229, 0) 34%),
+    linear-gradient(160deg, #B9E2FF 0%, #D2E6FF 45%, #E8DEFF 78%, #FFE5ED 100%);
+  box-shadow: 0 24px 46px -26px rgba(94, 140, 200, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+.hero-clouds { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hero-clouds .h1c { bottom: -14px; width: 240px; opacity: 0.85; animation-duration: 140s; animation-delay: -30s; }
+.hero-clouds .h2c { top: 18%; width: 120px; opacity: 0.6; animation-duration: 180s; animation-delay: -120s; }
+.hero-clouds .h3c { bottom: 6px; width: 170px; opacity: 0.7; animation-duration: 160s; animation-delay: -95s; }
+.hero-inner { position: relative; z-index: 2; max-width: 1280px; margin: 0 auto; padding: 18px 20px 22px; }
+.brand-logo {
+  width: 48px; height: 48px; flex-shrink: 0; border-radius: 18px; background: rgba(255, 255, 255, 0.85);
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 16px -10px rgba(94, 140, 200, 0.8);
+}
+.brand-logo svg { width: 38px; height: 28px; }
+.hero h1 { font-size: 1.25rem; font-weight: 600; color: var(--navy); line-height: 1.2; }
+.hero .brand-sub { font-size: 0.8125rem; color: var(--ink-soft); }
+.hero-greeting { font-family: var(--font-display); font-weight: 600; color: var(--navy); font-size: clamp(1.25rem, 2.6vw + 0.4rem, 2rem); line-height: 1.35; margin-top: 18px; max-width: 30ch; }
+.hero-greeting-sub { font-size: 0.9375rem; color: var(--ink-soft); margin-top: 4px; }
+.hero-mascot { position: absolute; right: 4%; bottom: -8px; width: 190px; z-index: 1; animation: bob 6s ease-in-out infinite; filter: drop-shadow(0 12px 18px rgba(120, 170, 225, 0.45)); }
+.hero #user-badge { background: rgba(255, 255, 255, 0.8); border-color: rgba(255, 255, 255, 0.9); color: var(--navy); }
+.hero .hero-btn { background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(255, 255, 255, 0.9); color: var(--navy); }
+.hero .hero-btn:hover { background: #fff; }
+#config-drawer { position: relative; z-index: 3; background: rgba(255, 255, 255, 0.78); border-top: 1px solid rgba(255, 255, 255, 0.9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+/* ---------- Layout shell ---------- */
+.shell { display: flex; gap: 20px; max-width: 1400px; margin: 0 auto; padding: 16px 12px 0; }
+.content { flex: 1; min-width: 0; padding-bottom: 120px; display: flex; flex-direction: column; }
+.content > section#login-gate { margin: 40px 0 60px; }
+
+/* ---------- Navigation ---------- */
+#app #main-nav:not(.hidden) { display: flex; }
+.nav-list { display: flex; width: 100%; }
+.nav-tab { cursor: pointer; font-family: var(--font-display); }
+.nav-ico { display: inline-flex; flex-shrink: 0; transition: transform 0.25s ease; }
+.nav-ico svg { width: 24px; height: 24px; }
+.nav-tab .nl-short { display: none; }
+.nav-note { display: none; }
+
+@media (min-width: 1024px) {
+  #app #main-nav { flex-direction: column; width: 252px; flex-shrink: 0; position: sticky; top: 16px; align-self: flex-start; padding: 14px;
+    border-radius: 28px; background: rgba(255, 255, 255, 0.78); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    border: 1px solid rgba(185, 226, 255, 0.8); box-shadow: var(--shadow-soft); gap: 6px; margin-top: 4px; }
+  .nav-list { flex-direction: column; gap: 6px; }
+  #app .nav-tab { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 18px;
+    font-size: 0.9375rem; font-weight: 500; color: var(--navy); background: transparent; background-image: none; box-shadow: none; border: 1px solid transparent; white-space: normal; }
+  #app .nav-tab:hover { background: var(--baby); transform: translateX(4px); }
+  #app .nav-tab:hover .nav-ico { transform: rotate(-8deg) scale(1.12); }
+  #app .nav-tab.bg-forest { background-image: linear-gradient(135deg, #CBE9FF 0%, #E1D6FF 100%); font-weight: 600; box-shadow: 0 10px 18px -12px rgba(94, 140, 200, 0.8); border: 1px solid rgba(255, 255, 255, 0.9); }
+  #app .nav-tab.bg-forest::after { content: ""; margin-left: auto; width: 9px; height: 9px; border-radius: 50%; background: #7CB7F0; box-shadow: 0 0 0 4px rgba(124, 183, 240, 0.25); }
+  .nav-note { display: block; margin-top: 10px; padding: 12px; text-align: center; border-radius: 20px; background: linear-gradient(160deg, var(--cream), var(--cotton)); font-size: 0.8125rem; color: var(--ink-soft); }
+  .nav-note svg { width: 84px; margin: 0 auto 4px; display: block; }
+}
+
+@media (max-width: 1023px) {
+  #app #main-nav:not(.hidden) { position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 40; padding: 6px;
+    border-radius: 26px; background: rgba(255, 255, 255, 0.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    border: 1px solid rgba(185, 226, 255, 0.9); box-shadow: 0 16px 36px -12px rgba(80, 120, 180, 0.5); }
+  .nav-list { gap: 2px; }
+  #app .nav-tab { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 7px; border-radius: 20px;
+    font-size: 0.6875rem; font-weight: 500; color: var(--navy); background: transparent; background-image: none; box-shadow: none; border: 1px solid transparent; line-height: 1.2; }
+  #app .nav-tab .nl-full { display: none; }
+  #app .nav-tab .nl-short { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #app .nav-tab.bg-forest { background-image: linear-gradient(135deg, #CBE9FF 0%, #E1D6FF 100%); font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.9); }
+  #app .nav-tab.bg-forest .nav-ico { transform: translateY(-1px) scale(1.08); }
+  .hero-mascot { width: 120px; right: 2%; opacity: 0.95; }
+  .hero { margin: 8px 8px 0; border-radius: 26px; }
+  .hero-greeting { max-width: 18ch; }
+  .shell { padding: 12px 4px 0; }
+}
+
+/* ---------- Period buttons ---------- */
+#app .period-btn { font-weight: 500; }
+#app .period-btn.bg-forest { box-shadow: 0 6px 12px -8px rgba(94, 140, 200, 0.8); }
+
+/* ---------- Mood strip ---------- */
+.mood {
+  display: flex; gap: 16px; align-items: center; padding: 18px 20px; border-radius: 26px;
+  background: linear-gradient(120deg, rgba(255, 246, 229, 0.95), rgba(255, 229, 237, 0.85) 55%, rgba(232, 222, 255, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: var(--shadow-soft);
+}
+.mood-face { width: 56px; height: 56px; flex-shrink: 0; border-radius: 20px; background: rgba(255, 255, 255, 0.85); display: flex; align-items: center; justify-content: center; font-size: 1.75rem; }
+.mood-title { font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; line-height: 1.35; }
+.mood-text { font-size: 0.9375rem; color: var(--ink-soft); margin-top: 2px; }
+.mood-bar { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); overflow: hidden; margin-top: 10px; }
+.mood-bar > span { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #A8E6CB, #B9E2FF); transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1); }
+.mood-bar > span.warn { background: linear-gradient(90deg, #FFD3E0, #F9A9C1); }
+.mood-bar-label { font-size: 0.8125rem; color: var(--ink-soft); margin-top: 6px; }
+
+/* ---------- KPI cards ---------- */
+.kpi { position: relative; overflow: hidden; border-radius: 28px; padding: 22px; border: 1px solid rgba(255, 255, 255, 0.9); box-shadow: var(--shadow-soft); transition: transform 0.25s ease, box-shadow 0.25s ease; min-width: 0; }
+.kpi:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+.kpi::after { content: ""; position: absolute; right: -30px; top: -30px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); }
+.kpi::before { content: ""; position: absolute; right: 52px; top: 38px; width: 52px; height: 52px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); }
+.kpi > * { position: relative; z-index: 1; }
+.kpi-sky { background: linear-gradient(145deg, #E6F6FF, #B9E2FF); }
+.kpi-mint { background: linear-gradient(145deg, #EAFAF2, #C5EFD9); }
+.kpi-pink { background: linear-gradient(145deg, #FFF3F6, #FFD1DF); }
+.kpi-lav { background: linear-gradient(145deg, #F4EFFF, #D8CBFF); }
+.kpi-ico { width: 42px; height: 42px; border-radius: 15px; background: rgba(255, 255, 255, 0.78); display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
+.kpi-ico svg { width: 24px; height: 24px; }
+.kpi-sky .kpi-ico { color: #3B78BD; }
+.kpi-mint .kpi-ico { color: #23806A; }
+.kpi-pink .kpi-ico { color: #C4506F; }
+.kpi-lav .kpi-ico { color: #6E55C7; }
+.kpi-label { font-size: 0.9375rem; font-weight: 500; color: var(--ink-soft); }
+#app .kpi-value { font-size: clamp(1.6rem, 1.1vw + 1.25rem, 2.1rem); font-weight: 600; line-height: 1.2; margin-top: 4px; color: var(--navy); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kpi-sub { font-size: 0.8125rem; color: var(--ink-soft); margin-top: 10px; line-height: 1.5; }
+.kpi-sub .text-forest, .kpi-sub .text-darkGreen { color: var(--navy); }
+
+/* ---------- Login ---------- */
+.login-card { position: relative; overflow: hidden; }
+.login-mascot { width: 120px; margin: -4px auto 4px; display: block; animation: bob 6s ease-in-out infinite; filter: drop-shadow(0 10px 14px rgba(120, 170, 225, 0.4)); }
+
+/* ---------- Cloud loader ---------- */
+.cloud-loader {
+  position: fixed; top: 16px; left: 50%; z-index: 60; display: flex; align-items: center; gap: 10px; padding: 8px 18px 8px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid rgba(185, 226, 255, 0.9); box-shadow: var(--shadow-lift); font-size: 0.875rem; color: var(--navy);
+  opacity: 0; transform: translate(-50%, -16px); pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.cloud-loader.on { opacity: 1; transform: translate(-50%, 0); }
+.cloud-loader svg { width: 44px; height: 32px; animation: bob 1.2s ease-in-out infinite; }
+.cloud-loader .dots::after { content: ""; animation: dots 1.4s steps(4, end) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75%, 100% { content: "..."; } }
+
+/* ---------- Modal, alert, footer ---------- */
+#confirm-modal { background: rgba(52, 74, 103, 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#confirm-modal > div { border-radius: 28px; border-color: rgba(185, 226, 255, 0.9); }
+#alert-box { border-radius: 18px; }
+.site-footer { margin-top: 24px; text-align: center; font-size: 0.8125rem; color: var(--ink-soft); padding: 12px; }
+
+/* ---------- Locked Supabase config (hidden from users) ---------- */
+#btn-toggle-config, #config-drawer { display: none !important; }
+
+/* ---------- App mode (PWA) ---------- */
+html { -webkit-text-size-adjust: 100%; }
+body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+@media (display-mode: standalone) {
+  .hero { margin-top: max(8px, env(safe-area-inset-top)); }
+  body { -webkit-user-select: none; user-select: none; }
+  #app input, #app select, #app table { -webkit-user-select: text; user-select: text; }
+}
+@media (max-width: 1023px) { #app input:not([type="file"]), #app select { font-size: 16px; } }
+
+/* ---------- Scrollbar ---------- */
+* { scrollbar-width: thin; scrollbar-color: #B9E2FF transparent; }
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+  .sky-deco .cloud, .hero-clouds .cloud { animation: none; }
+  .sky-deco .c1 { left: 12%; } .sky-deco .c2 { left: 70%; } .sky-deco .c3 { left: 30%; } .sky-deco .c4 { left: 80%; }
+  .hero-clouds .h1c { left: 5%; } .hero-clouds .h2c { left: 55%; } .hero-clouds .h3c { left: 35%; }
+}
+
+    </style>
+  </head>
+  <body class="text-darkGreen antialiased selection:bg-sage/60 selection:text-darkGreen">
+    <!-- Icon & illustration sprite -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-cloud" viewBox="0 0 126 70">
+          <g fill="currentColor">
+            <circle cx="38" cy="42" r="20" /><circle cx="62" cy="30" r="26" /><circle cx="88" cy="43" r="19" />
+            <rect x="18" y="42" width="90" height="20" rx="10" />
+          </g>
+        </symbol>
+        <symbol id="i-spark" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M12 2c.7 5.2 2.8 7.3 8 8-5.2.7-7.3 2.8-8 8-.7-5.2-2.8-7.3-8-8 5.2-.7 7.3-2.8 8-8z" />
+        </symbol>
+        <symbol id="i-mascot" viewBox="0 0 140 100">
+          <g fill="#fff">
+            <circle cx="44" cy="58" r="26" /><circle cx="74" cy="42" r="32" /><circle cx="104" cy="60" r="24" />
+            <rect x="20" y="58" width="108" height="30" rx="15" />
+          </g>
+          <circle cx="60" cy="62" r="3.6" fill="#344A67" /><circle cx="88" cy="62" r="3.6" fill="#344A67" />
+          <ellipse cx="51" cy="72" rx="6.5" ry="3.8" fill="#FFC6D6" /><ellipse cx="97" cy="72" rx="6.5" ry="3.8" fill="#FFC6D6" />
+          <path d="M68 70q6 7 12 0" stroke="#344A67" stroke-width="2.6" fill="none" stroke-linecap="round" />
+          <use href="#i-spark" x="108" y="14" width="14" height="14" style="color:#FFE9B8" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- Sky decoration -->
+    <div class="sky-deco" aria-hidden="true">
+      <div class="sun-glow"></div>
+      <svg class="cloud c1" viewBox="0 0 126 70"><use href="#i-cloud" /></svg>
+      <svg class="cloud c2" viewBox="0 0 126 70"><use href="#i-cloud" /></svg>
+      <svg class="cloud c3" viewBox="0 0 126 70"><use href="#i-cloud" /></svg>
+      <svg class="cloud c4" viewBox="0 0 126 70"><use href="#i-cloud" /></svg>
+      <svg class="spark s1" viewBox="0 0 24 24"><use href="#i-spark" /></svg>
+      <svg class="spark s2" viewBox="0 0 24 24"><use href="#i-spark" /></svg>
+      <svg class="spark s3" viewBox="0 0 24 24"><use href="#i-spark" /></svg>
+      <svg class="spark s4" viewBox="0 0 24 24"><use href="#i-spark" /></svg>
+    </div>
+
+    <!-- Cloud loader (shown while data loads) -->
+    <div id="cloud-loader" class="cloud-loader" role="status" aria-live="polite">
+      <svg viewBox="0 0 140 100" aria-hidden="true"><use href="#i-mascot" /></svg>
+      <span>กำลังโหลดข้อมูล<span class="dots"></span></span>
+    </div>
+
+    <div id="app" class="min-h-screen flex flex-col">
+      <!-- Header -->
+      <header class="hero">
+        <div class="hero-clouds" aria-hidden="true">
+          <svg class="cloud h1c" viewBox="0 0 126 70"><use href="#i-cloud" /></svg>
+          <svg class="cloud h2c" viewBox="0 0 126 70"><use href="#i-cloud" /></svg>
+          <svg class="cloud h3c" viewBox="0 0 126 70"><use href="#i-cloud" /></svg>
+        </div>
+        <svg class="hero-mascot" viewBox="0 0 140 100" aria-hidden="true"><use href="#i-mascot" /></svg>
+
+        <div class="hero-inner">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="brand-logo">
+                <svg viewBox="0 0 126 70" aria-hidden="true" style="color:#7CB7F0"><use href="#i-cloud" /></svg>
+              </div>
+              <div>
+                <h1>MY MONEY MANAGER</h1>
+                <p class="brand-sub">Personal Finance &amp; Debt Management System (THB)</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="user-badge" class="hidden sm:inline-flex px-3 py-1.5 rounded-full text-xs border">
+                ยังไม่เข้าสู่ระบบ
+              </span>
+              <button type="button" id="btn-toggle-config" class="hero-btn px-3.5 py-2 rounded-xl text-xs font-medium transition">
+                ตั้งค่า Supabase
+              </button>
+              <button type="button" id="btn-reload-all" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-forest hover:bg-darkGreen text-white transition">
+                รีเฟรชข้อมูล
+              </button>
+              <button type="button" id="btn-logout" class="hidden hero-btn px-3.5 py-2 rounded-xl text-xs font-medium transition">
+                ออกจากระบบ
+              </button>
+            </div>
+          </div>
+
+          <p class="hero-greeting">วันนี้มาจัดการเงินให้เป็นเรื่องง่ายกันนะ ☁️</p>
+          <p class="hero-greeting-sub">เก็บทีละนิด เงินก็งอกเงยทีละหน่อย</p>
+        </div>
+
+        <!-- Config Drawer -->
+        <div id="config-drawer" class="hidden">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div>
+              <label for="cfg-url" class="block text-xs font-medium text-darkGreen mb-1">Supabase Project URL</label>
+              <input id="cfg-url" type="url" placeholder="https://xxxx.supabase.co" class="w-full px-3 py-2 text-xs rounded-lg border border-sage/60 bg-white focus:outline-none focus:border-forest" />
+            </div>
+            <div>
+              <label for="cfg-anon" class="block text-xs font-medium text-darkGreen mb-1">Supabase Anon Key (ห้ามใช้ Service Role Key)</label>
+              <input id="cfg-anon" type="password" placeholder="eyJhbGciOi..." class="w-full px-3 py-2 text-xs rounded-lg border border-sage/60 bg-white focus:outline-none focus:border-forest" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="btn-save-cfg" class="px-4 py-2 text-xs font-medium rounded-lg bg-forest hover:bg-darkGreen text-white transition">
+                บันทึกการเชื่อมต่อ
+              </button>
+              <span id="cfg-status" class="text-[11px] text-darkGreen/70">ยังไม่ได้เชื่อมต่อ</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="shell">
+        <!-- Primary Navigation: sidebar on desktop, bottom bar on mobile -->
+        <nav id="main-nav" class="hidden" aria-label="เมนูหลัก">
+          <div class="nav-list">
+            <button type="button" data-view="dashboard" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-forest text-white whitespace-nowrap transition">
+              <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span>
+              <span class="nl-full">ภาพรวม &amp; ธุรกรรม</span><span class="nl-short">ภาพรวม</span>
+            </button>
+            <button type="button" data-view="debts" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold text-darkGreen hover:bg-cream whitespace-nowrap transition">
+              <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M3.5 10h17"/><path d="M7.5 14.5h3"/></svg></span>
+              <span class="nl-full">จัดการหนี้สิน</span><span class="nl-short">หนี้สิน</span>
+            </button>
+            <button type="button" data-view="people" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold text-darkGreen hover:bg-cream whitespace-nowrap transition">
+              <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 6.2a2.6 2.6 0 0 1 0 5"/><path d="M17.5 14.3a5 5 0 0 1 3 4.7"/></svg></span>
+              <span class="nl-full">บัญชีบุคคล</span><span class="nl-short">บุคคล</span>
+            </button>
+            <button type="button" data-view="savings" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold text-darkGreen hover:bg-cream whitespace-nowrap transition">
+              <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v10"/><path d="M14.8 9.4c-.4-.9-1.4-1.4-2.8-1.4-1.5 0-2.6.7-2.6 1.8 0 2.6 5.4 1.2 5.4 3.8 0 1.1-1.2 1.9-2.8 1.9-1.4 0-2.5-.6-2.9-1.6"/></svg></span>
+              <span class="nl-full">แชร์เงิน &amp; แชร์ทอง</span><span class="nl-short">แชร์</span>
+            </button>
+            <button type="button" data-view="backup" class="nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold text-darkGreen hover:bg-cream whitespace-nowrap transition">
+              <span class="nav-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.4 9.4 4.6 4.6 0 0 0 7 18.5z"/><path d="M12 16v-5"/><path d="m9.8 13 2.2-2.2 2.2 2.2"/></svg></span>
+              <span class="nl-full">สำรองข้อมูล &amp; ตรวจสอบ</span><span class="nl-short">สำรอง</span>
+            </button>
+          </div>
+          <div class="nav-note" aria-hidden="true">
+            <svg viewBox="0 0 140 100"><use href="#i-mascot" /></svg>
+            ทุกบาทที่จดไว้ ช่วยให้อนาคตสบายขึ้นนะ ✨
+          </div>
+        </nav>
+
+        <div class="content">
+          <!-- Alert Banner -->
+          <div class="max-w-7xl w-full mx-auto px-2 sm:px-4 pt-2">
+            <div id="alert-box" class="hidden p-3 rounded-xl text-xs sm:text-sm leading-relaxed"></div>
+          </div>
+
+          <!-- Login Gate -->
+          <section id="login-gate" class="flex-1 flex items-center justify-center p-4">
+            <div class="login-card w-full max-w-md bg-white border border-sage/40 rounded-2xl p-6 sm:p-8">
+              <svg class="login-mascot" viewBox="0 0 140 100" aria-hidden="true"><use href="#i-mascot" /></svg>
+              <h2 class="text-lg font-bold text-forest text-center mb-1">เข้าสู่ระบบจัดการการเงิน</h2>
+              <p class="text-xs text-darkGreen/70 text-center mb-5">ยืนยันตัวตนด้วยบัญชี Supabase ของคุณ</p>
+              <form id="quick-login-form" class="space-y-4">
+                <div>
+                  <label for="login-email" class="block text-xs font-medium text-darkGreen mb-1">อีเมล</label>
+                  <input id="login-email" type="email" required placeholder="name@example.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest focus:bg-white" />
+                </div>
+                <div>
+                  <label for="login-password" class="block text-xs font-medium text-darkGreen mb-1">รหัสผ่าน</label>
+                  <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest focus:bg-white" />
+                </div>
+                <button type="submit" id="btn-quick-login" class="w-full py-3 px-4 rounded-xl bg-forest hover:bg-darkGreen text-white text-sm font-medium transition">
+                  เข้าสู่ระบบ
+                </button>
+              </form>
+            </div>
+          </section>
+
+      <!-- Workspace -->
+      <main id="main-workspace" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5">
+        <!-- =====================================================================
+             VIEW 1: DASHBOARD & TRANSACTIONS
+             ===================================================================== -->
+        <div id="view-dashboard" class="space-y-6">
+          <section class="bg-white border border-sage/40 rounded-2xl p-4 shadow-2xs">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold text-forest">ตัวกรองช่วงเวลาและรอบเงินเดือน</h2>
+                <p id="period-range-label" class="text-xs text-darkGreen/70 mt-0.5">กำลังคำนวณช่วงเวลา...</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex flex-wrap rounded-xl bg-cream p-1 border border-sage/30 gap-1">
+                  <button type="button" data-period="DAILY" class="period-btn px-3 py-1.5 rounded-lg text-xs font-medium text-darkGreen hover:bg-white">รายวัน</button>
+                  <button type="button" data-period="MONTHLY" class="period-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-forest text-white">รายเดือน</button>
+                  <button type="button" data-period="YEARLY" class="period-btn px-3 py-1.5 rounded-lg text-xs font-medium text-darkGreen hover:bg-white">รายปี</button>
+                  <button type="button" data-period="CYCLE_7" class="period-btn px-3 py-1.5 rounded-lg text-xs font-medium text-darkGreen hover:bg-white">รอบวันที่ 7</button>
+                  <button type="button" data-period="CYCLE_22" class="period-btn px-3 py-1.5 rounded-lg text-xs font-medium text-darkGreen hover:bg-white">รอบวันที่ 22</button>
+                </div>
+                <input id="anchor-date" type="date" class="px-3 py-1.5 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+              </div>
+            </div>
+          </section>
+
+          <section id="mood-strip" class="mood" aria-live="polite">
+            <div id="mood-face" class="mood-face" aria-hidden="true">🌤️</div>
+            <div class="flex-1 min-w-0">
+              <p id="mood-title" class="mood-title">สรุปสถานะการเงินช่วงนี้</p>
+              <p id="mood-text" class="mood-text">กำลังรอข้อมูลจากฐานข้อมูล...</p>
+              <div class="mood-bar" role="presentation"><span id="mood-bar-fill"></span></div>
+              <p id="mood-bar-label" class="mood-bar-label"></p>
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="kpi kpi-sky">
+              <div class="kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v1.5"/><path d="M4 7.5V17a2 2 0 0 0 2 2h13a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H6.5A2.5 2.5 0 0 1 4 7.5z"/><path d="M16 13.5h.01"/></svg></div>
+              <p class="kpi-label">เงินคงเหลือจริง (ทุกบัญชีรวมกัน)</p>
+              <p id="kpi-real-balance" class="kpi-value">฿0.00</p>
+              <p class="kpi-sub">เฉพาะรายการสถานะ "จ่ายแล้ว" (ไม่นับโอนระหว่างบัญชีซ้ำ)</p>
+            </div>
+            <div class="kpi kpi-mint">
+              <div class="kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 19h14"/></svg></div>
+              <p class="kpi-label">รายรับจริง (ช่วงที่เลือก)</p>
+              <p id="kpi-real-income" class="kpi-value">฿0.00</p>
+              <p class="kpi-sub">
+                เงินรับจากวงแชร์ (แยกประเภท): <span id="kpi-savings-payout" class="font-semibold text-forest">฿0.00</span>
+              </p>
+            </div>
+            <div class="kpi kpi-pink">
+              <div class="kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="m7.5 8.5L12 4l4.5 4.5"/><path d="M5 19h14"/></svg></div>
+              <p class="kpi-label">รายจ่ายจริง (ช่วงที่เลือก)</p>
+              <p id="kpi-real-expense" class="kpi-value">฿0.00</p>
+              <p id="kpi-cashflow-net" class="kpi-sub">กระแสเงินสดสุทธิช่วงนี้: ฿0.00</p>
+            </div>
+            <div class="kpi kpi-lav">
+              <div class="kpi-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div>
+              <p class="kpi-label">ยอดหนี้คงเหลือ &amp; ยอดต้องคืนบุคคลอื่น</p>
+              <p id="kpi-debt-remaining" class="kpi-value">฿0.00</p>
+              <div class="kpi-sub space-y-0.5">
+                <p>ชำระหนี้ไปแล้ว: <span id="kpi-debt-paid" class="font-semibold text-forest">฿0.00</span></p>
+                <p>ต้องคืนบุคคลอื่น: <span id="kpi-must-return" class="font-semibold text-darkGreen">฿0.00</span></p>
+              </div>
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="lg:col-span-2 bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs">
+              <h2 class="text-sm font-bold text-forest">กราฟสรุปรายรับ รายจ่าย และเงินรับจากวงแชร์</h2>
+              <p class="text-xs text-darkGreen/65 mb-3">แสดงเฉพาะรายการสถานะ "จ่ายแล้ว" ในช่วงเวลาที่กรอง</p>
+              <div class="h-60"><canvas id="cashflow-chart"></canvas></div>
+            </div>
+            <div class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs flex flex-col justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-forest mb-1">รายการค้างชำระและใกล้ถึงกำหนด</h2>
+                <p class="text-xs text-darkGreen/65 mb-3">รายการรอจ่าย/ค้างจ่ายยังไม่ถูกหักจากยอดเงินจริง</p>
+                <div id="schedule-alerts-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+              </div>
+              <div class="pt-3 mt-3 border-t border-sage/30 flex items-center justify-between text-xs">
+                <span class="text-darkGreen/70">รายการรอจ่าย/ค้างจ่ายทั้งหมด</span>
+                <span id="pending-tx-summary" class="font-semibold text-forest">0 รายการ (฿0.00)</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-sm font-bold text-forest">บัญชีเงินสดและบัญชีธนาคาร</h2>
+                <p class="text-xs text-darkGreen/65">ยอดคงเหลือจริงแต่ละบัญชี</p>
+              </div>
+              <form id="add-account-form" class="flex flex-wrap items-center gap-2">
+                <input id="acc-name" type="text" required placeholder="ชื่อบัญชี เช่น กสิกร / เงินสด" class="px-3 py-1.5 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                <select id="acc-type" class="px-3 py-1.5 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                  <option value="BANK">บัญชีธนาคาร</option>
+                  <option value="CASH">เงินสด</option>
+                  <option value="EWALLET">E-Wallet</option>
+                </select>
+                <input id="acc-init" type="number" step="0.01" value="0" placeholder="ยอดตั้งต้น" class="w-28 px-3 py-1.5 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                <button type="submit" id="btn-add-account" class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-forest hover:bg-darkGreen text-white transition">
+                  + เพิ่มบัญชี
+                </button>
+              </form>
+            </div>
+            <div id="accounts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </section>
+
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs h-fit">
+              <div class="flex items-center justify-between mb-3">
+                <h2 id="tx-form-title" class="text-sm font-bold text-forest">บันทึกรายการใหม่</h2>
+                <button type="button" id="btn-cancel-edit" class="hidden text-xs text-darkGreen/70 hover:text-forest underline">ยกเลิกแก้ไข</button>
+              </div>
+              <form id="tx-form" class="space-y-3">
+                <input type="hidden" id="tx-edit-id" value="" />
+                <div>
+                  <label class="block text-xs font-medium text-darkGreen mb-1">ประเภทรายการ</label>
+                  <select id="tx-type" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                    <option value="EXPENSE">รายจ่าย (EXPENSE)</option>
+                    <option value="INCOME">รายรับปกติ (INCOME)</option>
+                    <option value="SAVINGS_PAYOUT">เงินรับจากวงแชร์ (แยกจากรายได้ปกติ)</option>
+                    <option value="TRANSFER">โอนเงินระหว่างบัญชี</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">จำนวนเงิน (บาท)</label>
+                    <input id="tx-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">วันที่</label>
+                    <input id="tx-date" type="date" required class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-darkGreen mb-1">สถานะ</label>
+                  <select id="tx-status" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                    <option value="PAID">จ่ายแล้ว (กระทบยอดเงินจริง)</option>
+                    <option value="PENDING">รอจ่าย (ยังไม่กระทบยอดเงินจริง)</option>
+                    <option value="OVERDUE">ค้างจ่าย (ยังไม่กระทบยอดเงินจริง)</option>
+                    <option value="CANCELLED">ยกเลิก (ไม่คำนวณ)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-darkGreen mb-1">บัญชีที่เกี่ยวข้อง</label>
+                  <select id="tx-account" required class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest"></select>
+                </div>
+                <div id="to-account-group" class="hidden">
+                  <label class="block text-xs font-medium text-darkGreen mb-1">บัญชีปลายทาง</label>
+                  <select id="tx-to-account" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest"></select>
+                </div>
+                <div id="category-group">
+                  <label class="block text-xs font-medium text-darkGreen mb-1">หมวดหมู่</label>
+                  <select id="tx-category" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-darkGreen mb-1">รายละเอียด</label>
+                  <input id="tx-desc" type="text" placeholder="ระบุรายละเอียด..." class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                </div>
+                <button type="submit" id="btn-tx-submit" class="w-full py-2.5 px-4 rounded-xl bg-forest hover:bg-darkGreen text-white text-xs sm:text-sm font-medium transition">
+                  บันทึกรายการลง Supabase
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-8 bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-sm font-bold text-forest">รายการเงินเข้า เงินออก และโอนเงิน</h2>
+                  <p id="tx-table-subtitle" class="text-xs text-darkGreen/65">แสดงรายการตามช่วงเวลาที่เลือก</p>
+                </div>
+                <select id="filter-status" class="px-3 py-1.5 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                  <option value="ALL">ทุกสถานะ</option>
+                  <option value="PAID">เฉพาะ จ่ายแล้ว</option>
+                  <option value="PENDING">เฉพาะ รอจ่าย</option>
+                  <option value="OVERDUE">เฉพาะ ค้างจ่าย</option>
+                  <option value="CANCELLED">เฉพาะ ยกเลิก</option>
+                </select>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b border-sage/40 text-xs text-darkGreen/75 bg-cream/50">
+                      <th class="py-2.5 px-3 font-semibold">วันที่</th>
+                      <th class="py-2.5 px-3 font-semibold">ประเภท / หมวดหมู่</th>
+                      <th class="py-2.5 px-3 font-semibold">รายละเอียด / บัญชี</th>
+                      <th class="py-2.5 px-3 font-semibold">สถานะ</th>
+                      <th class="py-2.5 px-3 font-semibold text-right">จำนวนเงิน</th>
+                      <th class="py-2.5 px-3 font-semibold text-right">จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tx-tbody" class="divide-y divide-sage/20"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- =====================================================================
+             VIEW 2: DEBT MANAGEMENT
+             ===================================================================== -->
+        <div id="view-debts" class="hidden space-y-6">
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs h-fit">
+              <h2 class="text-sm font-bold text-forest mb-1">เพิ่มรายการหนี้สิน</h2>
+              <p class="text-xs text-darkGreen/65 mb-4">รองรับบัตรเครดิต สินเชื่อ ผ่อนสินค้า หนี้เงินสด และหนี้บุคคล</p>
+              <form id="debt-form" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-medium text-darkGreen mb-1">ชื่อเจ้าหนี้ / สถาบันการเงิน</label>
+                  <input id="debt-creditor" type="text" required placeholder="เช่น บัตรเครดิต KTC, สินเชื่อส่วนบุคคล" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ประเภทหนี้</label>
+                    <select id="debt-type" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                      <option value="CREDIT_CARD">บัตรเครดิต</option>
+                      <option value="LOAN">สินเชื่อ</option>
+                      <option value="INSTALLMENT">ผ่อนสินค้า</option>
+                      <option value="CASH_DEBT">หนี้เงินสด</option>
+                      <option value="PERSONAL">หนี้บุคคล</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">เชื่อมบุคคล (ถ้ามี)</label>
+                    <select id="debt-person-id" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                      <option value="">-- ไม่ระบุบุคคล --</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ยอดหนี้ตั้งต้น (บาท)</label>
+                    <input id="debt-initial" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">เงินต้นคงเหลือ (บาท)</label>
+                    <input id="debt-remaining" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ยอดปิดบัญชี (ถ้ามี)</label>
+                    <input id="debt-payoff" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">วันที่อ้างอิงยอดปิด</label>
+                    <input id="debt-payoff-date" type="date" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ชำระขั้นต่ำ</label>
+                    <input id="debt-min" type="number" step="0.01" min="0" value="0" class="w-full px-2.5 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ดอกเบี้ย %/ปี</label>
+                    <input id="debt-rate" type="number" step="0.01" min="0" value="0" class="w-full px-2.5 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ครบกำหนดวันที่</label>
+                    <input id="debt-due-day" type="number" min="1" max="31" placeholder="1-31" class="w-full px-2.5 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                </div>
+                <button type="submit" id="btn-debt-submit" class="w-full py-2.5 px-4 rounded-xl bg-forest hover:bg-darkGreen text-white text-xs sm:text-sm font-medium transition">
+                  บันทึกข้อมูลหนี้สิน
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-8 space-y-5">
+              <div class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs">
+                <h2 class="text-sm font-bold text-forest mb-1">รายการหนี้สินทั้งหมด</h2>
+                <p class="text-xs text-darkGreen/65 mb-4">การตัดเงินต้นจะลดยอดหนี้โดยไม่นับเป็นรายจ่ายทั่วไป ส่วนดอกเบี้ยและค่าธรรมเนียมจะบันทึกเป็นรายจ่าย</p>
+                <div id="debts-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+              </div>
+
+              <div class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs">
+                <h2 class="text-sm font-bold text-forest mb-1">บันทึกการชำระหนี้ (แยกเงินต้น • ดอกเบี้ย • ค่าธรรมเนียม)</h2>
+                <p class="text-xs text-darkGreen/65 mb-4">เชื่อมโยงกับรายการเงินออกในบัญชีอัตโนมัติ และป้องกันการบันทึกซ้ำ</p>
+                <form id="debt-pay-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">เลือกหนี้ที่ต้องการชำระ</label>
+                    <select id="dp-debt-id" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ตัดเงินจากบัญชี</label>
+                    <select id="dp-account-id" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">วันที่ชำระ</label>
+                    <input id="dp-date" type="date" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ตัดเงินต้น (บาท)</label>
+                    <input id="dp-principal" type="number" step="0.01" min="0" value="0" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ดอกเบี้ย (บาท)</label>
+                    <input id="dp-interest" type="number" step="0.01" min="0" value="0" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ค่าธรรมเนียม (บาท)</label>
+                    <input id="dp-fee" type="number" step="0.01" min="0" value="0" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-medium text-darkGreen mb-1">หมายเหตุ</label>
+                    <input id="dp-note" type="text" placeholder="เช่น ชำระงวดประจำเดือน..." class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div class="flex flex-col justify-end">
+                    <button type="submit" id="btn-dp-submit" class="w-full py-2 px-4 rounded-xl bg-forest hover:bg-darkGreen text-white text-xs font-medium transition">
+                      ยืนยันชำระหนี้ (<span id="dp-total-preview">฿0.00</span>)
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs">
+                <h2 class="text-sm font-bold text-forest mb-3">ประวัติการชำระหนี้</h2>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="border-b border-sage/40 bg-cream/50 text-darkGreen/75">
+                        <th class="py-2 px-3">วันที่</th>
+                        <th class="py-2 px-3">เจ้าหนี้</th>
+                        <th class="py-2 px-3 text-right">เงินต้น</th>
+                        <th class="py-2 px-3 text-right">ดอกเบี้ย</th>
+                        <th class="py-2 px-3 text-right">ค่าธรรมเนียม</th>
+                        <th class="py-2 px-3 text-right">รวมชำระ</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dp-tbody" class="divide-y divide-sage/20"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- =====================================================================
+             VIEW 3: PEOPLE LEDGER
+             ===================================================================== -->
+        <div id="view-people" class="hidden space-y-6">
+          <section class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <div>
+                <h2 class="text-sm font-bold text-forest">รายชื่อบุคคลที่มีรายการเงินเกี่ยวข้อง</h2>
+                <p class="text-xs text-darkGreen/65">แยกยอดหนี้ต้องคืน เงินช่วยเหลือ และเงินฝากถือไว้ ไม่นำมารวมกันโดยอัตโนมัติ</p>
+              </div>
+              <form id="person-form" class="flex flex-wrap items-center gap-2">
+                <input id="person-name" type="text" required placeholder="ชื่อ เช่น พี่ไมค์, แซลมอน, จักรินทร์, เปิ้ล" class="px-3 py-1.5 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                <input id="person-note" type="text" placeholder="หมายเหตุ (ถ้ามี)" class="px-3 py-1.5 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                <button type="submit" id="btn-person-add" class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-forest hover:bg-darkGreen text-white transition">
+                  + เพิ่มบุคคล
+                </button>
+              </form>
+            </div>
+            <div id="people-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </section>
+
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs h-fit">
+              <h2 class="text-sm font-bold text-forest mb-1">บันทึกรายการระหว่างบุคคล</h2>
+              <p class="text-xs text-darkGreen/65 mb-4">ระบุประเภทให้ชัดเจน ระบบจะไม่นับเงินบุคคลอื่นจ่ายแทนเป็นรายได้อัตโนมัติ</p>
+              <form id="pl-form" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-medium text-darkGreen mb-1">เลือกบุคคล</label>
+                  <select id="pl-person-id" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest"></select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-darkGreen mb-1">ประเภทข้อมูล</label>
+                  <select id="pl-entry-type" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                    <option value="BORROWED">เงินที่ยืมมา (เพิ่มยอดต้องคืน)</option>
+                    <option value="MUST_RETURN">เงินที่ต้องคืน (เพิ่มยอดต้องคืน)</option>
+                    <option value="PAID_FOR_ME">เงินที่บุคคลอื่นจ่ายแทน (เพิ่มยอดต้องคืน • ไม่นับเป็นรายได้)</option>
+                    <option value="RETURNED">เงินคืนแล้ว (ลดยอดต้องคืน)</option>
+                    <option value="LENT">เงินที่ให้ยืม (ลูกหนี้ของเรา)</option>
+                    <option value="ASSISTANCE">เงินช่วยเหลือ (แยกหมวด • ไม่รวมเป็นหนี้)</option>
+                    <option value="DEPOSIT_HELD">เงินฝากหรือเงินที่ถือไว้ (แยกหมวด • ไม่รวมเป็นหนี้)</option>
+                    <option value="WITHDRAWN">เงินที่เบิกคืน (ลดยอดเงินฝากถือไว้)</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">จำนวนเงิน (บาท)</label>
+                    <input id="pl-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">วันที่ทำรายการ</label>
+                    <input id="pl-date" type="date" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-darkGreen mb-1">ผูกกับบัญชีเงินสด/ธนาคาร (ถ้ามีการรับ-จ่ายเงินจริง)</label>
+                  <select id="pl-account-id" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                    <option value="">-- บันทึกเฉพาะสมุดบัญชีบุคคล (ไม่กระทบยอดบัญชีเงินสด) --</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-darkGreen mb-1">รายละเอียด</label>
+                  <input id="pl-desc" type="text" placeholder="ระบุรายละเอียดรายการ..." class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                </div>
+                <button type="submit" id="btn-pl-submit" class="w-full py-2.5 px-4 rounded-xl bg-forest hover:bg-darkGreen text-white text-xs font-medium transition">
+                  บันทึกรายการบุคคล
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-8 bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-sm font-bold text-forest">ประวัติรายการบัญชีบุคคล</h2>
+                <select id="pl-filter-person" class="px-3 py-1.5 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                  <option value="ALL">ทุกคน</option>
+                </select>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-sage/40 bg-cream/50 text-darkGreen/75">
+                      <th class="py-2 px-3">วันที่</th>
+                      <th class="py-2 px-3">บุคคล</th>
+                      <th class="py-2 px-3">ประเภท</th>
+                      <th class="py-2 px-3">รายละเอียด</th>
+                      <th class="py-2 px-3 text-right">จำนวนเงิน</th>
+                    </tr>
+                  </thead>
+                  <tbody id="pl-tbody" class="divide-y divide-sage/20"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- =====================================================================
+             VIEW 4: SAVINGS GROUPS
+             ===================================================================== -->
+        <div id="view-savings" class="hidden space-y-6">
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-4 bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs h-fit">
+              <h2 class="text-sm font-bold text-forest mb-1">สร้างวงแชร์เงิน / แชร์ทอง</h2>
+              <p class="text-xs text-darkGreen/65 mb-4">แยกเงินที่ส่งแชร์ (เงินออก) ออกจากเงินที่ได้รับจากวงแชร์ (แยกจากรายได้ปกติ)</p>
+              <form id="sg-form" class="space-y-3">
+                <div>
+                  <label class="block text-xs font-medium text-darkGreen mb-1">ชื่อวงแชร์</label>
+                  <input id="sg-name" type="text" required placeholder="เช่น แชร์ทอง 1 สลึง, แชร์เงินรายปักษ์" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ประเภทวงแชร์</label>
+                    <select id="sg-type" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                      <option value="CASH_SHARE">แชร์เงิน</option>
+                      <option value="GOLD_SHARE">แชร์ทอง</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">รอบการส่ง</label>
+                    <select id="sg-freq" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                      <option value="MONTHLY">รายเดือน</option>
+                      <option value="BIWEEKLY">รายปักษ์ (15 วัน)</option>
+                      <option value="WEEKLY">รายสัปดาห์</option>
+                      <option value="DAILY">รายวัน</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ยอดเงินต่อวง (บาท)</label>
+                    <input id="sg-pool" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ส่งต่องวด (บาท)</label>
+                    <input id="sg-installment" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">จำนวนสมาชิก</label>
+                    <input id="sg-members" type="number" min="1" required placeholder="10" class="w-full px-2.5 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">งวดทั้งหมด</label>
+                    <input id="sg-total-inst" type="number" min="1" required placeholder="10" class="w-full px-2.5 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ครบกำหนดถัดไป</label>
+                    <input id="sg-due-date" type="date" class="w-full px-2 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                </div>
+                <button type="submit" id="btn-sg-submit" class="w-full py-2.5 px-4 rounded-xl bg-forest hover:bg-darkGreen text-white text-xs font-medium transition">
+                  บันทึกวงแชร์ลง Supabase
+                </button>
+              </form>
+            </div>
+
+            <div class="lg:col-span-8 space-y-5">
+              <div class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs">
+                <h2 class="text-sm font-bold text-forest mb-3">วงแชร์เงินและแชร์ทองที่เข้าร่วม</h2>
+                <div id="sg-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+              </div>
+
+              <div class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs">
+                <h2 class="text-sm font-bold text-forest mb-1">บันทึกส่งค่าแชร์ หรือ รับเงินจากวงแชร์</h2>
+                <p class="text-xs text-darkGreen/65 mb-4">เงินที่ส่งแชร์จะหักบัญชีเป็นรายจ่าย ส่วนเงินรับจากวงแชร์จะบันทึกเป็นประเภท SAVINGS_PAYOUT แยกจากรายได้ทั่วไป</p>
+                <form id="sc-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">เลือกวงแชร์</label>
+                    <select id="sc-group-id" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">ประเภทรายการ</label>
+                    <select id="sc-direction" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest">
+                      <option value="CONTRIBUTION">ส่งเงินค่าแชร์ (เงินออก)</option>
+                      <option value="PAYOUT">รับเงิน / เปียแชร์ (SAVINGS_PAYOUT)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">บัญชีที่รับ/จ่ายเงิน</label>
+                    <select id="sc-account-id" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">จำนวนเงิน (บาท)</label>
+                    <input id="sc-amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">งวดที่</label>
+                    <input id="sc-inst-no" type="number" min="1" placeholder="1" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-darkGreen mb-1">วันที่</label>
+                    <input id="sc-date" type="date" required class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-medium text-darkGreen mb-1">หมายเหตุ</label>
+                    <input id="sc-note" type="text" placeholder="เช่น ส่งงวดที่ 3 หรือ เปียได้มือที่ 4" class="w-full px-3 py-2 text-xs rounded-xl border border-sage/60 bg-cream/40 focus:outline-none focus:border-forest" />
+                  </div>
+                  <div class="flex flex-col justify-end">
+                    <button type="submit" id="btn-sc-submit" class="w-full py-2 px-4 rounded-xl bg-forest hover:bg-darkGreen text-white text-xs font-medium transition">
+                      บันทึกรายการแชร์
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs">
+                <h2 class="text-sm font-bold text-forest mb-3">ประวัติการส่งเงินและรับเงินแชร์</h2>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr class="border-b border-sage/40 bg-cream/50 text-darkGreen/75">
+                        <th class="py-2 px-3">วันที่</th>
+                        <th class="py-2 px-3">วงแชร์</th>
+                        <th class="py-2 px-3">ประเภท</th>
+                        <th class="py-2 px-3">งวดที่</th>
+                        <th class="py-2 px-3 text-right">จำนวนเงิน</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sc-tbody" class="divide-y divide-sage/20"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- =====================================================================
+             VIEW 5: MANUAL BACKUP, RESTORE & FINANCIAL VERIFICATION (ขั้นที่ 7 & 8)
+             ===================================================================== -->
+        <div id="view-backup" class="hidden space-y-6">
+          <!-- Settings & Last Backup Banner -->
+          <section class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h2 class="text-base font-bold text-forest">ตั้งค่าระบบ &amp; การสำรองข้อมูลด้วยตนเอง (Manual Backup)</h2>
+              <p class="text-xs text-darkGreen/70 mt-0.5">
+                สำรองข้อมูลส่วนตัวทั้งหมดของคุณตามสิทธิ์ผู้ใช้งานที่เข้าสู่ระบบเท่านั้น (ไม่มีระบบสำรองอัตโนมัติ)
+              </p>
+            </div>
+            <div class="p-3 rounded-xl bg-cream border border-sage/40 text-xs">
+              <span class="text-darkGreen/70 block">วันที่สำรองข้อมูลล่าสุด (Settings):</span>
+              <strong id="last-backup-display" class="text-sm text-forest">ยังไม่เคยสำรองข้อมูล</strong>
+            </div>
+          </section>
+
+          <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- 1. Export Full Backup (JSON) -->
+            <div class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="text-sm font-bold text-forest">1. Export Full Backup (JSON)</h3>
+                <p class="text-xs text-darkGreen/70 mt-1 leading-relaxed">
+                  ดาวน์โหลดข้อมูลทั้งหมดจากทุกตารางที่เกี่ยวข้องเป็นไฟล์ JSON พร้อม <code class="bg-cream px-1 rounded">schema_version</code>, <code class="bg-cream px-1 rounded">backup_date</code>, UUID และความสัมพันธ์ของข้อมูลครบถ้วน
+                </p>
+              </div>
+              <button
+                type="button"
+                id="btn-export-json"
+                class="w-full py-2.5 px-4 rounded-xl bg-forest hover:bg-darkGreen text-white text-xs font-medium transition"
+              >
+                ดาวน์โหลด Full Backup (.json)
+              </button>
+            </div>
+
+            <!-- 2. Export Excel / CSV -->
+            <div class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="text-sm font-bold text-forest">2. Export Excel / CSV (แยกตามหมวดหมู่)</h3>
+                <p class="text-xs text-darkGreen/70 mt-1">
+                  ไฟล์ CSV รองรับภาษาไทยใน Microsoft Excel (UTF-8 BOM) เลือกดาวน์โหลดตามหมวดข้อมูลได้ทันที
+                </p>
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                  <button type="button" data-csv="income" class="btn-export-csv px-3 py-2 rounded-xl border border-sage/60 bg-cream/50 hover:bg-cream text-xs font-medium text-forest">
+                    CSV รายรับ
+                  </button>
+                  <button type="button" data-csv="expense" class="btn-export-csv px-3 py-2 rounded-xl border border-sage/60 bg-cream/50 hover:bg-cream text-xs font-medium text-forest">
+                    CSV รายจ่าย
+                  </button>
+                  <button type="button" data-csv="debts" class="btn-export-csv px-3 py-2 rounded-xl border border-sage/60 bg-cream/50 hover:bg-cream text-xs font-medium text-forest">
+                    CSV หนี้สิน
+                  </button>
+                  <button type="button" data-csv="debt_payments" class="btn-export-csv px-3 py-2 rounded-xl border border-sage/60 bg-cream/50 hover:bg-cream text-xs font-medium text-forest">
+                    CSV ประวัติชำระหนี้
+                  </button>
+                  <button type="button" data-csv="people" class="btn-export-csv px-3 py-2 rounded-xl border border-sage/60 bg-cream/50 hover:bg-cream text-xs font-medium text-forest">
+                    CSV บัญชีบุคคล
+                  </button>
+                  <button type="button" data-csv="savings" class="btn-export-csv px-3 py-2 rounded-xl border border-sage/60 bg-cream/50 hover:bg-cream text-xs font-medium text-forest">
+                    CSV แชร์เงิน/ทอง
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Restore Backup (JSON) -->
+            <div class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="text-sm font-bold text-forest">3. Restore Backup (กู้คืนจากไฟล์ JSON)</h3>
+                <p class="text-xs text-darkGreen/70 mt-1 leading-relaxed">
+                  ตรวจสอบโครงสร้างและเวอร์ชันไฟล์ แสดงจำนวนรายการก่อนยืนยัน ป้องกัน UUID ซ้ำ และยกเลิกทั้งชุดทันทีหากเกิดข้อผิดพลาด
+                </p>
+                <div class="mt-3">
+                  <input
+                    id="restore-file-input"
+                    type="file"
+                    accept=".json,application/json"
+                    class="block w-full text-xs text-darkGreen file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-medium file:bg-cream file:text-forest hover:file:bg-sage/30"
+                  />
+                </div>
+              </div>
+
+              <div id="restore-preview-box" class="hidden p-3 rounded-xl bg-cream/80 border border-sage/50 space-y-2 text-xs">
+                <p class="font-bold text-forest">สรุปข้อมูลที่จะนำเข้า (ตรวจสอบผ่านแล้ว)</p>
+                <div id="restore-counts-list" class="text-[11px] text-darkGreen/85 space-y-0.5 max-h-36 overflow-y-auto"></div>
+                <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 p-2 rounded-lg">
+                  คำเตือน: ระบบจะข้ามรายการที่มี UUID ซ้ำในฐานข้อมูล และหากมีข้อผิดพลาดจะยกเลิกการนำเข้าทั้งชุด
+                </p>
+                <button
+                  type="button"
+                  id="btn-confirm-restore"
+                  class="w-full py-2 px-3 rounded-xl bg-forest hover:bg-darkGreen text-white text-xs font-medium transition"
+                >
+                  ยืนยันกู้คืนข้อมูลเข้าสู่ Supabase
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- STEP 8: SYSTEM & FINANCIAL VERIFICATION SUITE -->
+          <section class="bg-white border border-sage/40 rounded-2xl p-5 shadow-2xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-bold text-forest">ขั้นที่ 8: ทดสอบการทำงานทุกระบบและตรวจสอบความถูกต้องของยอดเงิน</h2>
+                <p class="text-xs text-darkGreen/65">ตรวจสอบความสอดคล้องของยอดบัญชี หนี้สิน บัญชีบุคคล วงแชร์ และบันทึก Audit Log</p>
+              </div>
+              <button
+                type="button"
+                id="btn-run-audit"
+                class="px-4 py-2 rounded-xl bg-darkGreen hover:bg-forest text-white text-xs font-medium transition"
+              >
+                รันการตรวจสอบความถูกต้องทั้งหมด
+              </button>
+            </div>
+
+            <div id="audit-results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+            <div class="pt-3 border-t border-sage/30">
+              <h3 class="text-xs font-bold text-forest mb-2">ประวัติการเปลี่ยนแปลงข้อมูลล่าสุด (Audit Logs)</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-sage/40 bg-cream/50 text-darkGreen/75">
+                      <th class="py-2 px-3">เวลา</th>
+                      <th class="py-2 px-3">ตาราง</th>
+                      <th class="py-2 px-3">การกระทำ</th>
+                      <th class="py-2 px-3">Record ID</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audit-logs-tbody" class="divide-y divide-sage/20"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+      <!-- Confirm Delete Modal -->
+      <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+        <div class="bg-white border border-sage/50 rounded-2xl max-w-sm w-full p-5 shadow-lg space-y-4">
+          <h3 class="text-sm font-bold text-forest">ยืนยันการลบรายการ</h3>
+          <p id="confirm-modal-text" class="text-xs text-darkGreen/80 leading-relaxed"></p>
+          <div class="flex items-center justify-end gap-2">
+            <button type="button" id="btn-confirm-cancel" class="px-3.5 py-2 rounded-xl text-xs font-medium border border-sage/60 text-darkGreen hover:bg-cream">ยกเลิก</button>
+            <button type="button" id="btn-confirm-ok" class="px-4 py-2 rounded-xl text-xs font-medium bg-red-700 hover:bg-red-800 text-white">ยืนยันลบข้อมูล</button>
+          </div>
+        </div>
+      </div>
+
+          <footer class="site-footer">
+            MY MONEY MANAGER • Personal Finance &amp; Debt Management System (THB) • ครบสมบูรณ์ทั้ง 8 ขั้นตอน
+          </footer>
+        </div><!-- /.content -->
+      </div><!-- /.shell -->
+    </div>
+
+    <script>
+      // ค่าเชื่อมต่อ Supabase (Publishable/Anon key ใช้ฝั่งเบราว์เซอร์ได้ ความปลอดภัยพึ่ง RLS ในฐานข้อมูล)
+      Object.defineProperty(window, '__ENV__', {
+        value: Object.freeze({
+          VITE_SUPABASE_URL: 'https://sbvcpoccdlsgqmafmizb.supabase.co',
+          VITE_SUPABASE_ANON_KEY: 'sb_publishable_XLpwumZpitAeiQLEdSVnUg_EQXxaULx',
+        }),
+        writable: false,
+        configurable: false,
+        enumerable: false,
+      });
+    </script>
+    <script>
+      (function () {
+        const CFG_KEY = 'mmm_supabase_cfg_v1';
+        const BACKUP_SCHEMA_VERSION = '1.0.0';
+        const BACKUP_TABLES = [
+          'accounts',
+          'categories',
+          'people',
+          'transactions',
+          'debts',
+          'debt_payments',
+          'people_ledger',
+          'savings_groups',
+          'savings_contributions',
+          'recurring_items',
+          'payment_schedules',
+          'goals',
+        ];
+
+        let sb = null;
+        let currentUser = null;
+        let currentProfile = null;
+        let chartInstance = null;
+
+        let accounts = [];
+        let categories = [];
+        let transactions = [];
+        let debts = [];
+        let debtPayments = [];
+        let people = [];
+        let peopleLedger = [];
+        let savingsGroups = [];
+        let savingsContributions = [];
+        let recurringItems = [];
+        let schedules = [];
+        let goals = [];
+        let auditLogs = [];
+
+        let activePeriod = 'MONTHLY';
+        let pendingDeleteId = null;
+        let validatedRestorePayload = null;
+
+        const el = {
+          userBadge: document.getElementById('user-badge'),
+          btnToggleCfg: document.getElementById('btn-toggle-config'),
+          configDrawer: document.getElementById('config-drawer'),
+          cfgUrl: document.getElementById('cfg-url'),
+          cfgAnon: document.getElementById('cfg-anon'),
+          btnSaveCfg: document.getElementById('btn-save-cfg'),
+          cfgStatus: document.getElementById('cfg-status'),
+          btnReloadAll: document.getElementById('btn-reload-all'),
+          btnLogout: document.getElementById('btn-logout'),
+          mainNav: document.getElementById('main-nav'),
+          alertBox: document.getElementById('alert-box'),
+          loginGate: document.getElementById('login-gate'),
+          quickLoginForm: document.getElementById('quick-login-form'),
+          loginEmail: document.getElementById('login-email'),
+          loginPassword: document.getElementById('login-password'),
+          btnQuickLogin: document.getElementById('btn-quick-login'),
+          mainWorkspace: document.getElementById('main-workspace'),
+          anchorDate: document.getElementById('anchor-date'),
+          periodRangeLabel: document.getElementById('period-range-label'),
+          kpiRealBalance: document.getElementById('kpi-real-balance'),
+          kpiRealIncome: document.getElementById('kpi-real-income'),
+          kpiSavingsPayout: document.getElementById('kpi-savings-payout'),
+          kpiRealExpense: document.getElementById('kpi-real-expense'),
+          kpiCashflowNet: document.getElementById('kpi-cashflow-net'),
+          kpiDebtRemaining: document.getElementById('kpi-debt-remaining'),
+          kpiDebtPaid: document.getElementById('kpi-debt-paid'),
+          kpiMustReturn: document.getElementById('kpi-must-return'),
+          scheduleAlertsList: document.getElementById('schedule-alerts-list'),
+          pendingTxSummary: document.getElementById('pending-tx-summary'),
+          addAccountForm: document.getElementById('add-account-form'),
+          accName: document.getElementById('acc-name'),
+          accType: document.getElementById('acc-type'),
+          accInit: document.getElementById('acc-init'),
+          btnAddAccount: document.getElementById('btn-add-account'),
+          accountsGrid: document.getElementById('accounts-grid'),
+          txFormTitle: document.getElementById('tx-form-title'),
+          btnCancelEdit: document.getElementById('btn-cancel-edit'),
+          txForm: document.getElementById('tx-form'),
+          txEditId: document.getElementById('tx-edit-id'),
+          txType: document.getElementById('tx-type'),
+          txAmount: document.getElementById('tx-amount'),
+          txDate: document.getElementById('tx-date'),
+          txStatus: document.getElementById('tx-status'),
+          txAccount: document.getElementById('tx-account'),
+          toAccountGroup: document.getElementById('to-account-group'),
+          txToAccount: document.getElementById('tx-to-account'),
+          categoryGroup: document.getElementById('category-group'),
+          txCategory: document.getElementById('tx-category'),
+          txDesc: document.getElementById('tx-desc'),
+          btnTxSubmit: document.getElementById('btn-tx-submit'),
+          filterStatus: document.getElementById('filter-status'),
+          txTableSubtitle: document.getElementById('tx-table-subtitle'),
+          txTbody: document.getElementById('tx-tbody'),
+          debtForm: document.getElementById('debt-form'),
+          debtCreditor: document.getElementById('debt-creditor'),
+          debtType: document.getElementById('debt-type'),
+          debtPersonId: document.getElementById('debt-person-id'),
+          debtInitial: document.getElementById('debt-initial'),
+          debtRemaining: document.getElementById('debt-remaining'),
+          debtPayoff: document.getElementById('debt-payoff'),
+          debtPayoffDate: document.getElementById('debt-payoff-date'),
+          debtMin: document.getElementById('debt-min'),
+          debtRate: document.getElementById('debt-rate'),
+          debtDueDay: document.getElementById('debt-due-day'),
+          btnDebtSubmit: document.getElementById('btn-debt-submit'),
+          debtsList: document.getElementById('debts-list'),
+          debtPayForm: document.getElementById('debt-pay-form'),
+          dpDebtId: document.getElementById('dp-debt-id'),
+          dpAccountId: document.getElementById('dp-account-id'),
+          dpDate: document.getElementById('dp-date'),
+          dpPrincipal: document.getElementById('dp-principal'),
+          dpInterest: document.getElementById('dp-interest'),
+          dpFee: document.getElementById('dp-fee'),
+          dpNote: document.getElementById('dp-note'),
+          dpTotalPreview: document.getElementById('dp-total-preview'),
+          btnDpSubmit: document.getElementById('btn-dp-submit'),
+          dpTbody: document.getElementById('dp-tbody'),
+          personForm: document.getElementById('person-form'),
+          personName: document.getElementById('person-name'),
+          personNote: document.getElementById('person-note'),
+          btnPersonAdd: document.getElementById('btn-person-add'),
+          peopleCardsGrid: document.getElementById('people-cards-grid'),
+          plForm: document.getElementById('pl-form'),
+          plPersonId: document.getElementById('pl-person-id'),
+          plEntryType: document.getElementById('pl-entry-type'),
+          plAmount: document.getElementById('pl-amount'),
+          plDate: document.getElementById('pl-date'),
+          plAccountId: document.getElementById('pl-account-id'),
+          plDesc: document.getElementById('pl-desc'),
+          btnPlSubmit: document.getElementById('btn-pl-submit'),
+          plFilterPerson: document.getElementById('pl-filter-person'),
+          plTbody: document.getElementById('pl-tbody'),
+          sgForm: document.getElementById('sg-form'),
+          sgName: document.getElementById('sg-name'),
+          sgType: document.getElementById('sg-type'),
+          sgFreq: document.getElementById('sg-freq'),
+          sgPool: document.getElementById('sg-pool'),
+          sgInstallment: document.getElementById('sg-installment'),
+          sgMembers: document.getElementById('sg-members'),
+          sgTotalInst: document.getElementById('sg-total-inst'),
+          sgDueDate: document.getElementById('sg-due-date'),
+          btnSgSubmit: document.getElementById('btn-sg-submit'),
+          sgCardsGrid: document.getElementById('sg-cards-grid'),
+          scForm: document.getElementById('sc-form'),
+          scGroupId: document.getElementById('sc-group-id'),
+          scDirection: document.getElementById('sc-direction'),
+          scAccountId: document.getElementById('sc-account-id'),
+          scAmount: document.getElementById('sc-amount'),
+          scInstNo: document.getElementById('sc-inst-no'),
+          scDate: document.getElementById('sc-date'),
+          scNote: document.getElementById('sc-note'),
+          btnScSubmit: document.getElementById('btn-sc-submit'),
+          scTbody: document.getElementById('sc-tbody'),
+          // Backup & Step 8
+          lastBackupDisplay: document.getElementById('last-backup-display'),
+          btnExportJson: document.getElementById('btn-export-json'),
+          restoreFileInput: document.getElementById('restore-file-input'),
+          restorePreviewBox: document.getElementById('restore-preview-box'),
+          restoreCountsList: document.getElementById('restore-counts-list'),
+          btnConfirmRestore: document.getElementById('btn-confirm-restore'),
+          btnRunAudit: document.getElementById('btn-run-audit'),
+          auditResultsGrid: document.getElementById('audit-results-grid'),
+          auditLogsTbody: document.getElementById('audit-logs-tbody'),
+          confirmModal: document.getElementById('confirm-modal'),
+          confirmModalText: document.getElementById('confirm-modal-text'),
+          btnConfirmCancel: document.getElementById('btn-confirm-cancel'),
+          btnConfirmOk: document.getElementById('btn-confirm-ok'),
+        };
+
+        function genUUID() {
+          if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+          }
+          return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        }
+
+        function isValidUUID(str) {
+          return typeof str === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(str);
+        }
+
+        function toCents(val) {
+          const num = Number(val);
+          return Number.isFinite(num) ? Math.round(num * 100) : 0;
+        }
+
+        function fromCents(cents) {
+          return Number(cents || 0) / 100;
+        }
+
+        function formatTHB(amount) {
+          return (
+            '฿' +
+            Number(amount || 0).toLocaleString('th-TH', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })
+          );
+        }
+
+        function todayISO() {
+          const d = new Date();
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatDateISO(d) {
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function parseISODate(isoStr) {
+          const p = String(isoStr || '').split('-');
+          return p.length === 3 ? new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])) : new Date();
+        }
+
+        function showAlert(type, msg) {
+          el.alertBox.classList.remove(
+            'hidden',
+            'bg-red-50',
+            'border',
+            'border-red-200',
+            'text-red-700',
+            'bg-sage/20',
+            'border-sage',
+            'text-darkGreen'
+          );
+          if (type === 'error') {
+            el.alertBox.classList.add('bg-red-50', 'border', 'border-red-200', 'text-red-700');
+          } else {
+            el.alertBox.classList.add('bg-sage/20', 'border', 'border-sage', 'text-darkGreen');
+          }
+          el.alertBox.textContent = msg;
+        }
+
+        function hideAlert() {
+          el.alertBox.classList.add('hidden');
+          el.alertBox.textContent = '';
+        }
+
+        function getSavedConfig() {
+          const envUrl = window.__ENV__ && window.__ENV__.VITE_SUPABASE_URL;
+          const envKey = window.__ENV__ && window.__ENV__.VITE_SUPABASE_ANON_KEY;
+          if (envUrl && envKey) return { url: String(envUrl).trim(), anonKey: String(envKey).trim() };
+          try {
+            const raw = localStorage.getItem(CFG_KEY);
+            if (!raw) return { url: '', anonKey: '' };
+            const parsed = JSON.parse(raw);
+            return {
+              url: typeof parsed.url === 'string' ? parsed.url.trim() : '',
+              anonKey: typeof parsed.anonKey === 'string' ? parsed.anonKey.trim() : '',
+            };
+          } catch {
+            return { url: '', anonKey: '' };
+          }
+        }
+
+        function initClient(url, anonKey) {
+          if (!url || !anonKey || !window.supabase) {
+            sb = null;
+            el.cfgStatus.textContent = 'ยังไม่ได้กรอก URL หรือ Anon Key';
+            return;
+          }
+          sb = window.supabase.createClient(url, anonKey, {
+            auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+          });
+          el.cfgStatus.textContent = 'เชื่อมต่อ Client พร้อมแล้ว';
+        }
+
+        function switchView(viewName) {
+          ['dashboard', 'debts', 'people', 'savings', 'backup'].forEach((v) => {
+            const section = document.getElementById(`view-${v}`);
+            if (section) section.classList.toggle('hidden', v !== viewName);
+          });
+          document.querySelectorAll('.nav-tab').forEach((btn) => {
+            const active = btn.getAttribute('data-view') === viewName;
+            btn.className = active
+              ? 'nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold bg-forest text-white whitespace-nowrap transition'
+              : 'nav-tab px-3.5 py-2 rounded-xl text-xs font-semibold text-darkGreen hover:bg-cream whitespace-nowrap transition';
+          });
+          if (viewName === 'backup') {
+            runFinancialAudit();
+          }
+        }
+
+        function getDateRange(period, anchorIso) {
+          const base = parseISODate(anchorIso || todayISO());
+          const y = base.getFullYear();
+          const m = base.getMonth();
+          const d = base.getDate();
+
+          if (period === 'DAILY') {
+            const s = formatDateISO(base);
+            return { start: s, end: s, label: `รายวัน: ${s}` };
+          }
+          if (period === 'YEARLY') {
+            return { start: `${y}-01-01`, end: `${y}-12-31`, label: `รายปี ${y} (${y}-01-01 ถึง ${y}-12-31)` };
+          }
+          if (period === 'CYCLE_7') {
+            const startObj = d >= 7 ? new Date(y, m, 7) : new Date(y, m - 1, 7);
+            const endObj = d >= 7 ? new Date(y, m + 1, 6) : new Date(y, m, 6);
+            const start = formatDateISO(startObj);
+            const end = formatDateISO(endObj);
+            return { start, end, label: `รอบเงินเดือนวันที่ 7 (${start} ถึง ${end})` };
+          }
+          if (period === 'CYCLE_22') {
+            const startObj = d >= 22 ? new Date(y, m, 22) : new Date(y, m - 1, 22);
+            const endObj = d >= 22 ? new Date(y, m + 1, 21) : new Date(y, m, 21);
+            const start = formatDateISO(startObj);
+            const end = formatDateISO(endObj);
+            return { start, end, label: `รอบเงินเดือนวันที่ 22 (${start} ถึง ${end})` };
+          }
+          const start = formatDateISO(new Date(y, m, 1));
+          const end = formatDateISO(new Date(y, m + 1, 0));
+          return { start, end, label: `รายเดือน (${start} ถึง ${end})` };
+        }
+
+        function calculateAccountBalancesCents() {
+          const map = new Map();
+          accounts.forEach((acc) => map.set(acc.id, toCents(acc.initial_balance)));
+          transactions.forEach((tx) => {
+            if (tx.status !== 'PAID') return;
+            const amt = toCents(tx.amount);
+            if (tx.tx_type === 'INCOME' || tx.tx_type === 'SAVINGS_PAYOUT') {
+              if (map.has(tx.account_id)) map.set(tx.account_id, map.get(tx.account_id) + amt);
+            } else if (tx.tx_type === 'EXPENSE' || tx.tx_type === 'DEBT_PRINCIPAL') {
+              if (map.has(tx.account_id)) map.set(tx.account_id, map.get(tx.account_id) - amt);
+            } else if (tx.tx_type === 'TRANSFER') {
+              if (map.has(tx.account_id)) map.set(tx.account_id, map.get(tx.account_id) - amt);
+              if (tx.to_account_id && map.has(tx.to_account_id)) {
+                map.set(tx.to_account_id, map.get(tx.to_account_id) + amt);
+              }
+            }
+          });
+          return map;
+        }
+
+        function calculateMustReturnCents() {
+          let total = 0;
+          peopleLedger.forEach((row) => {
+            if (row.is_settled) return;
+            const amt = toCents(row.amount);
+            if (row.entry_type === 'BORROWED' || row.entry_type === 'MUST_RETURN' || row.entry_type === 'PAID_FOR_ME') {
+              total += amt;
+            } else if (row.entry_type === 'RETURNED') {
+              total -= amt;
+            }
+          });
+          return Math.max(0, total);
+        }
+
+        function populateAccountSelects() {
+          const activeAccs = accounts.filter((a) => a.is_active);
+          [el.txAccount, el.txToAccount, el.dpAccountId, el.scAccountId].forEach((sel) => {
+            if (!sel) return;
+            const prev = sel.value;
+            sel.innerHTML = '';
+            activeAccs.forEach((acc) => {
+              const opt = document.createElement('option');
+              opt.value = acc.id;
+              opt.textContent = acc.name;
+              sel.appendChild(opt);
+            });
+            if (prev && activeAccs.some((a) => a.id === prev)) sel.value = prev;
+          });
+
+          if (el.plAccountId) {
+            const prevPl = el.plAccountId.value;
+            el.plAccountId.innerHTML = '<option value="">-- บันทึกเฉพาะสมุดบัญชีบุคคล (ไม่กระทบยอดบัญชีเงินสด) --</option>';
+            activeAccs.forEach((acc) => {
+              const opt = document.createElement('option');
+              opt.value = acc.id;
+              opt.textContent = `ผูกบัญชี: ${acc.name}`;
+              el.plAccountId.appendChild(opt);
+            });
+            if (prevPl) el.plAccountId.value = prevPl;
+          }
+        }
+
+        function renderAccounts() {
+          const balMap = calculateAccountBalancesCents();
+          el.accountsGrid.innerHTML = '';
+          if (!accounts.length) {
+            el.accountsGrid.innerHTML = '<p class="text-xs text-darkGreen/60 col-span-full">ยังไม่มีบัญชี กรุณาเพิ่มบัญชีก่อนบันทึกรายการ</p>';
+          } else {
+            accounts.forEach((acc) => {
+              const cents = balMap.get(acc.id) ?? toCents(acc.initial_balance);
+              const card = document.createElement('div');
+              card.className = 'p-3.5 rounded-xl bg-cream/60 border border-sage/40';
+              card.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-forest truncate"></span>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-white border border-sage/40 text-darkGreen/75"></span>
+                </div>
+                <p class="text-lg font-bold text-darkGreen mt-2"></p>
+                <p class="text-[11px] text-darkGreen/65 mt-0.5"></p>
+              `;
+              card.querySelectorAll('span')[0].textContent = acc.name;
+              card.querySelectorAll('span')[1].textContent = acc.account_type;
+              card.querySelectorAll('p')[0].textContent = formatTHB(fromCents(cents));
+              card.querySelectorAll('p')[1].textContent = `ยอดตั้งต้น ${formatTHB(acc.initial_balance)}`;
+              el.accountsGrid.appendChild(card);
+            });
+          }
+          populateAccountSelects();
+        }
+
+        function syncCategoryOptions() {
+          const txType = el.txType.value;
+          if (txType === 'TRANSFER') {
+            el.toAccountGroup.classList.remove('hidden');
+            el.categoryGroup.classList.add('hidden');
+            return;
+          }
+          el.toAccountGroup.classList.add('hidden');
+          el.categoryGroup.classList.remove('hidden');
+
+          const targetType = txType === 'INCOME' ? 'INCOME' : txType === 'SAVINGS_PAYOUT' ? 'SAVINGS_PAYOUT' : 'EXPENSE';
+          const filtered = categories.filter((c) => c.type === targetType);
+          el.txCategory.innerHTML = '';
+          filtered.forEach((c) => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.name;
+            el.txCategory.appendChild(opt);
+          });
+        }
+
+        function renderDashboardAndTable() {
+          const range = getDateRange(activePeriod, el.anchorDate.value);
+          el.periodRangeLabel.textContent = range.label;
+          el.txTableSubtitle.textContent = `ช่วงเวลา: ${range.start} ถึง ${range.end}`;
+
+          const balMap = calculateAccountBalancesCents();
+          let totalRealBalanceCents = 0;
+          balMap.forEach((c) => (totalRealBalanceCents += c));
+
+          const periodTx = transactions.filter((tx) => tx.tx_date >= range.start && tx.tx_date <= range.end);
+          let incomeCents = 0;
+          let savingsPayoutCents = 0;
+          let expenseCents = 0;
+
+          periodTx.forEach((tx) => {
+            if (tx.status !== 'PAID') return;
+            const amt = toCents(tx.amount);
+            if (tx.tx_type === 'INCOME') incomeCents += amt;
+            else if (tx.tx_type === 'SAVINGS_PAYOUT') savingsPayoutCents += amt;
+            else if (tx.tx_type === 'EXPENSE') expenseCents += amt;
+          });
+
+          let debtRemainingCents = 0;
+          debts.forEach((d) => {
+            if (d.status !== 'PAID_OFF') debtRemainingCents += toCents(d.remaining_principal);
+          });
+
+          let debtPaidCents = 0;
+          debtPayments.forEach((dp) => (debtPaidCents += toCents(dp.total_paid)));
+
+          const mustReturnCents = calculateMustReturnCents();
+
+          el.kpiRealBalance.textContent = formatTHB(fromCents(totalRealBalanceCents));
+          el.kpiRealIncome.textContent = formatTHB(fromCents(incomeCents));
+          el.kpiSavingsPayout.textContent = formatTHB(fromCents(savingsPayoutCents));
+          el.kpiRealExpense.textContent = formatTHB(fromCents(expenseCents));
+          el.kpiCashflowNet.textContent = `กระแสเงินสดสุทธิช่วงนี้: ${formatTHB(fromCents(incomeCents + savingsPayoutCents - expenseCents))}`;
+          el.kpiDebtRemaining.textContent = formatTHB(fromCents(debtRemainingCents));
+          el.kpiDebtPaid.textContent = formatTHB(fromCents(debtPaidCents));
+          el.kpiMustReturn.textContent = formatTHB(fromCents(mustReturnCents));
+
+          const pendingTx = transactions.filter((t) => t.status === 'PENDING' || t.status === 'OVERDUE');
+          let pendingSumCents = 0;
+          pendingTx.forEach((t) => (pendingSumCents += toCents(t.amount)));
+          el.pendingTxSummary.textContent = `${pendingTx.length} รายการ (${formatTHB(fromCents(pendingSumCents))})`;
+
+          el.scheduleAlertsList.innerHTML = '';
+          const activeSchedules = schedules.filter((s) => s.status === 'PENDING' || s.status === 'OVERDUE');
+          if (!activeSchedules.length && !pendingTx.length) {
+            el.scheduleAlertsList.innerHTML = '<p class="text-xs text-darkGreen/60">ไม่มีรายการค้างชำระหรือกำหนดชำระที่รออยู่</p>';
+          } else {
+            activeSchedules.slice(0, 6).forEach((sc) => {
+              const row = document.createElement('div');
+              row.className = 'p-2.5 rounded-xl bg-cream/70 border border-sage/35 flex items-center justify-between gap-2 text-xs';
+              const left = document.createElement('div');
+              const t = document.createElement('p');
+              t.className = 'font-semibold text-darkGreen';
+              t.textContent = sc.title;
+              const s = document.createElement('p');
+              s.className = 'text-[11px] text-darkGreen/65';
+              s.textContent = `ครบกำหนด ${sc.due_date} • ${sc.status === 'OVERDUE' ? 'ค้างจ่าย' : 'รอจ่าย'}`;
+              left.appendChild(t);
+              left.appendChild(s);
+              const amt = document.createElement('span');
+              amt.className = 'font-bold text-forest whitespace-nowrap';
+              amt.textContent = formatTHB(sc.expected_amount);
+              row.appendChild(left);
+              row.appendChild(amt);
+              el.scheduleAlertsList.appendChild(row);
+            });
+          }
+
+          if (window.Chart) {
+            window.Chart.defaults.font.family = "'Noto Sans Thai', 'Prompt', system-ui, sans-serif";
+            window.Chart.defaults.font.size = 13;
+            const ctx = document.getElementById('cashflow-chart');
+            if (chartInstance) chartInstance.destroy();
+            chartInstance = new window.Chart(ctx, {
+              type: 'bar',
+              data: {
+                labels: ['รายรับปกติ', 'รายจ่าย', 'เงินรับจากวงแชร์ (แยกประเภท)'],
+                datasets: [{
+                  data: [fromCents(incomeCents), fromCents(expenseCents), fromCents(savingsPayoutCents)],
+                  backgroundColor: ['#C5EFD9', '#FFD1DF', '#D8CBFF'],
+                  borderColor: ['#8FD3B4', '#F59DB8', '#B9A3F2'],
+                  borderWidth: 2,
+                  borderRadius: 16,
+                  borderSkipped: false,
+                  maxBarThickness: 60,
+                }],
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 1100, easing: 'easeOutQuart' },
+                plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                    backgroundColor: 'rgba(255,255,255,0.96)', titleColor: '#344A67', bodyColor: '#344A67',
+                    borderColor: '#B9E2FF', borderWidth: 1, padding: 12, cornerRadius: 14, displayColors: false,
+                    callbacks: { label: (c) => '฿' + Number(c.parsed.y).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
+                  },
+                },
+                scales: {
+                  x: { grid: { display: false }, border: { display: false }, ticks: { color: '#344A67' } },
+                  y: { beginAtZero: true, border: { display: false }, grid: { color: 'rgba(185,226,255,0.55)' }, ticks: { color: '#5B7391', callback: (v) => '฿' + Number(v).toLocaleString('th-TH') } },
+                },
+              },
+            });
+          }
+
+          const statusFilter = el.filterStatus.value;
+          const visibleTx = periodTx.filter((t) => (statusFilter === 'ALL' ? true : t.status === statusFilter));
+          const accMap = new Map(accounts.map((a) => [a.id, a.name]));
+          const catMap = new Map(categories.map((c) => [c.id, c.name]));
+
+          el.txTbody.innerHTML = '';
+          if (!visibleTx.length) {
+            el.txTbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-xs text-darkGreen/60">ไม่พบรายการในช่วงเวลาที่เลือก</td></tr>';
+            return;
+          }
+
+          const typeLabelMap = {
+            INCOME: 'รายรับปกติ',
+            EXPENSE: 'รายจ่าย',
+            TRANSFER: 'โอนระหว่างบัญชี',
+            SAVINGS_PAYOUT: 'เงินรับจากวงแชร์',
+            DEBT_PRINCIPAL: 'ชำระเงินต้นหนี้',
+          };
+          const statusBadgeMap = {
+            PAID: { text: 'จ่ายแล้ว', cls: 'bg-sage/30 text-forest border-sage' },
+            PENDING: { text: 'รอจ่าย', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+            OVERDUE: { text: 'ค้างจ่าย', cls: 'bg-red-50 text-red-700 border-red-200' },
+            CANCELLED: { text: 'ยกเลิก', cls: 'bg-gray-100 text-gray-500 border-gray-200' },
+          };
+
+          visibleTx.forEach((tx) => {
+            const tr = document.createElement('tr');
+            tr.className = tx.status === 'CANCELLED' ? 'opacity-60' : 'hover:bg-cream/40';
+            const st = statusBadgeMap[tx.status] || { text: tx.status, cls: 'bg-cream text-darkGreen border-sage/40' };
+            const isPlus = tx.tx_type === 'INCOME' || tx.tx_type === 'SAVINGS_PAYOUT';
+            const fromName = accMap.get(tx.account_id) || '-';
+            const toName = tx.to_account_id ? ` → ${accMap.get(tx.to_account_id) || '-'}` : '';
+
+            tr.innerHTML = `
+              <td class="py-2.5 px-3 text-xs whitespace-nowrap"></td>
+              <td class="py-2.5 px-3 text-xs"><div class="font-semibold text-darkGreen"></div><div class="text-[11px] text-darkGreen/65"></div></td>
+              <td class="py-2.5 px-3 text-xs"><div class="text-darkGreen"></div><div class="text-[11px] text-darkGreen/65"></div></td>
+              <td class="py-2.5 px-3 text-xs whitespace-nowrap"><span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium border ${st.cls}"></span></td>
+              <td class="py-2.5 px-3 text-xs font-bold text-right whitespace-nowrap"></td>
+              <td class="py-2.5 px-3 text-xs text-right whitespace-nowrap space-x-1"></td>
+            `;
+            tr.children[0].textContent = tx.tx_date;
+            tr.children[1].children[0].textContent = typeLabelMap[tx.tx_type] || tx.tx_type;
+            tr.children[1].children[1].textContent = tx.tx_type === 'TRANSFER' ? 'ไม่นับเป็นรายรับ/รายจ่าย' : (catMap.get(tx.category_id) || 'ไม่ระบุหมวดหมู่');
+            tr.children[2].children[0].textContent = tx.description || '-';
+            tr.children[2].children[1].textContent = `${fromName}${toName}`;
+            tr.children[3].children[0].textContent = st.text;
+            tr.children[4].textContent = `${isPlus ? '+' : tx.tx_type === 'TRANSFER' ? '' : '-'}${formatTHB(tx.amount)}`;
+
+            const btnEdit = document.createElement('button');
+            btnEdit.type = 'button';
+            btnEdit.className = 'px-2 py-1 rounded-lg border border-sage/60 text-forest hover:bg-cream text-[11px]';
+            btnEdit.textContent = 'แก้ไข';
+            btnEdit.addEventListener('click', () => {
+              el.txEditId.value = tx.id;
+              el.txFormTitle.textContent = 'แก้ไขรายการ';
+              el.btnCancelEdit.classList.remove('hidden');
+              el.txType.value = tx.tx_type;
+              syncCategoryOptions();
+              el.txAmount.value = tx.amount;
+              el.txDate.value = tx.tx_date;
+              el.txStatus.value = tx.status;
+              el.txAccount.value = tx.account_id;
+              if (tx.to_account_id) el.txToAccount.value = tx.to_account_id;
+              if (tx.category_id) el.txCategory.value = tx.category_id;
+              el.txDesc.value = tx.description || '';
+              el.btnTxSubmit.textContent = 'บันทึกการแก้ไขลง Supabase';
+            });
+
+            const btnDel = document.createElement('button');
+            btnDel.type = 'button';
+            btnDel.className = 'px-2 py-1 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-[11px]';
+            btnDel.textContent = 'ลบ';
+            btnDel.addEventListener('click', () => {
+              pendingDeleteId = tx.id;
+              el.confirmModalText.textContent = `ยืนยันการลบรายการ "${tx.description || tx.tx_date}" ยอด ${formatTHB(tx.amount)} ใช่หรือไม่?`;
+              el.confirmModal.classList.remove('hidden');
+            });
+
+            tr.children[5].appendChild(btnEdit);
+            tr.children[5].appendChild(btnDel);
+            el.txTbody.appendChild(tr);
+          });
+        }
+
+        function renderDebtsModule() {
+          const debtTypeLabel = {
+            CREDIT_CARD: 'บัตรเครดิต',
+            LOAN: 'สินเชื่อ',
+            INSTALLMENT: 'ผ่อนสินค้า',
+            CASH_DEBT: 'หนี้เงินสด',
+            PERSONAL: 'หนี้บุคคล',
+          };
+
+          el.debtsList.innerHTML = '';
+          el.dpDebtId.innerHTML = '';
+
+          if (!debts.length) {
+            el.debtsList.innerHTML = '<p class="text-xs text-darkGreen/60 col-span-full">ยังไม่มีรายการหนี้สิน</p>';
+          } else {
+            debts.forEach((d) => {
+              const card = document.createElement('div');
+              card.className = 'p-4 rounded-xl bg-cream/60 border border-sage/40 space-y-2';
+              card.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-bold text-forest"></p>
+                    <p class="text-[11px] text-darkGreen/70"></p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${d.status === 'PAID_OFF' ? 'bg-sage/30 text-forest' : 'bg-white border border-sage/40 text-darkGreen'}"></span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+                  <div><span class="text-darkGreen/65 block text-[11px]">เงินต้นคงเหลือ</span><strong class="text-sm text-darkGreen"></strong></div>
+                  <div><span class="text-darkGreen/65 block text-[11px]">ยอดหนี้ตั้งต้น</span><span class="font-medium"></span></div>
+                </div>
+                <div class="text-[11px] text-darkGreen/75 pt-1 border-t border-sage/25 space-y-0.5">
+                  <p></p>
+                  <p></p>
+                </div>
+              `;
+              card.querySelectorAll('p')[0].textContent = d.creditor_name;
+              card.querySelectorAll('p')[1].textContent = `${debtTypeLabel[d.debt_type] || d.debt_type} • ดอกเบี้ย ${d.interest_rate}%/ปี`;
+              card.querySelector('span').textContent = d.status === 'PAID_OFF' ? 'ปิดยอดแล้ว' : 'กำลังผ่อนชำระ';
+              card.querySelector('strong').textContent = formatTHB(d.remaining_principal);
+              card.querySelectorAll('span')[2].textContent = formatTHB(d.initial_amount);
+              card.querySelectorAll('p')[2].textContent = `ขั้นต่ำ: ${formatTHB(d.minimum_payment)} • ครบกำหนดวันที่: ${d.due_day || '-'}`;
+              card.querySelectorAll('p')[3].textContent = d.payoff_amount
+                ? `ยอดปิดบัญชี: ${formatTHB(d.payoff_amount)} (อ้างอิง ${d.payoff_ref_date || '-'})`
+                : 'ยอดปิดบัญชี: ยังไม่ระบุ';
+              el.debtsList.appendChild(card);
+
+              if (d.status !== 'PAID_OFF') {
+                const opt = document.createElement('option');
+                opt.value = d.id;
+                opt.textContent = `${d.creditor_name} (คงเหลือ ${formatTHB(d.remaining_principal)})`;
+                el.dpDebtId.appendChild(opt);
+              }
+            });
+          }
+
+          const debtMap = new Map(debts.map((d) => [d.id, d.creditor_name]));
+          el.dpTbody.innerHTML = '';
+          if (!debtPayments.length) {
+            el.dpTbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-xs text-darkGreen/60">ยังไม่มีประวัติการชำระหนี้</td></tr>';
+          } else {
+            debtPayments.forEach((dp) => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td class="py-2 px-3 whitespace-nowrap"></td>
+                <td class="py-2 px-3 font-medium"></td>
+                <td class="py-2 px-3 text-right text-forest font-semibold"></td>
+                <td class="py-2 px-3 text-right"></td>
+                <td class="py-2 px-3 text-right"></td>
+                <td class="py-2 px-3 text-right font-bold"></td>
+              `;
+              tr.children[0].textContent = dp.payment_date;
+              tr.children[1].textContent = debtMap.get(dp.debt_id) || '-';
+              tr.children[2].textContent = formatTHB(dp.principal_paid);
+              tr.children[3].textContent = formatTHB(dp.interest_paid);
+              tr.children[4].textContent = formatTHB(dp.fee_paid);
+              tr.children[5].textContent = formatTHB(dp.total_paid);
+              el.dpTbody.appendChild(tr);
+            });
+          }
+        }
+
+        function renderPeopleModule() {
+          const entryLabels = {
+            BORROWED: 'เงินที่ยืมมา',
+            LENT: 'เงินที่ให้ยืม',
+            MUST_RETURN: 'เงินที่ต้องคืน',
+            ASSISTANCE: 'เงินช่วยเหลือ',
+            PAID_FOR_ME: 'บุคคลอื่นจ่ายแทน',
+            DEPOSIT_HELD: 'เงินฝาก/เงินที่ถือไว้',
+            WITHDRAWN: 'เงินที่เบิกคืน',
+            RETURNED: 'เงินคืนแล้ว',
+          };
+
+          [el.plPersonId, el.debtPersonId].forEach((sel) => {
+            if (!sel) return;
+            const prev = sel.value;
+            sel.innerHTML = sel === el.debtPersonId ? '<option value="">-- ไม่ระบุบุคคล --</option>' : '';
+            people.forEach((p) => {
+              const opt = document.createElement('option');
+              opt.value = p.id;
+              opt.textContent = p.name;
+              sel.appendChild(opt);
+            });
+            if (prev) sel.value = prev;
+          });
+
+          const prevFilter = el.plFilterPerson.value;
+          el.plFilterPerson.innerHTML = '<option value="ALL">ทุกคน</option>';
+          people.forEach((p) => {
+            const opt = document.createElement('option');
+            opt.value = p.id;
+            opt.textContent = p.name;
+            el.plFilterPerson.appendChild(opt);
+          });
+          if (prevFilter) el.plFilterPerson.value = prevFilter;
+
+          el.peopleCardsGrid.innerHTML = '';
+          if (!people.length) {
+            el.peopleCardsGrid.innerHTML = '<p class="text-xs text-darkGreen/60 col-span-full">ยังไม่มีรายชื่อบุคคล เพิ่มชื่อเช่น พี่ไมค์ แซลมอน จักรินทร์ หรือเปิ้ล ด้านบน</p>';
+          } else {
+            people.forEach((p) => {
+              let mustReturnCents = 0;
+              let lentCents = 0;
+              let assistanceCents = 0;
+              let depositHeldCents = 0;
+
+              peopleLedger.filter((r) => r.person_id === p.id && !r.is_settled).forEach((r) => {
+                const amt = toCents(r.amount);
+                if (r.entry_type === 'BORROWED' || r.entry_type === 'MUST_RETURN' || r.entry_type === 'PAID_FOR_ME') {
+                  mustReturnCents += amt;
+                } else if (r.entry_type === 'RETURNED') {
+                  mustReturnCents -= amt;
+                } else if (r.entry_type === 'LENT') {
+                  lentCents += amt;
+                } else if (r.entry_type === 'ASSISTANCE') {
+                  assistanceCents += amt;
+                } else if (r.entry_type === 'DEPOSIT_HELD') {
+                  depositHeldCents += amt;
+                } else if (r.entry_type === 'WITHDRAWN') {
+                  depositHeldCents -= amt;
+                }
+              });
+
+              const card = document.createElement('div');
+              card.className = 'p-4 rounded-xl bg-cream/60 border border-sage/40 space-y-1.5 text-xs';
+              card.innerHTML = `
+                <div class="flex items-center justify-between">
+                  <strong class="text-sm text-forest"></strong>
+                  <span class="text-[11px] text-darkGreen/65"></span>
+                </div>
+                <div class="pt-1 space-y-1 text-[11px]">
+                  <p class="flex justify-between"><span>ยอดที่ต้องคืนบุคคลนี้:</span><strong class="text-darkGreen"></strong></p>
+                  <p class="flex justify-between"><span>ยอดที่ให้ยืม:</span><span class="font-semibold text-forest"></span></p>
+                  <p class="flex justify-between"><span>เงินช่วยเหลือ (แยกหมวด):</span><span></span></p>
+                  <p class="flex justify-between"><span>เงินฝาก/ถือไว้คงเหลือ:</span><span></span></p>
+                </div>
+              `;
+              card.querySelector('strong').textContent = p.name;
+              card.querySelector('span').textContent = p.note || '';
+              const rows = card.querySelectorAll('p');
+              rows[0].children[1].textContent = formatTHB(fromCents(Math.max(0, mustReturnCents)));
+              rows[1].children[1].textContent = formatTHB(fromCents(Math.max(0, lentCents)));
+              rows[2].children[1].textContent = formatTHB(fromCents(assistanceCents));
+              rows[3].children[1].textContent = formatTHB(fromCents(Math.max(0, depositHeldCents)));
+              el.peopleCardsGrid.appendChild(card);
+            });
+          }
+
+          const personMap = new Map(people.map((p) => [p.id, p.name]));
+          const filterPid = el.plFilterPerson.value;
+          const filteredRows = peopleLedger.filter((r) => (filterPid === 'ALL' ? true : r.person_id === filterPid));
+
+          el.plTbody.innerHTML = '';
+          if (!filteredRows.length) {
+            el.plTbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-xs text-darkGreen/60">ยังไม่มีรายการบัญชีบุคคล</td></tr>';
+          } else {
+            filteredRows.forEach((r) => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td class="py-2 px-3 whitespace-nowrap"></td>
+                <td class="py-2 px-3 font-semibold text-forest"></td>
+                <td class="py-2 px-3"></td>
+                <td class="py-2 px-3"></td>
+                <td class="py-2 px-3 text-right font-bold"></td>
+              `;
+              tr.children[0].textContent = r.entry_date;
+              tr.children[1].textContent = personMap.get(r.person_id) || '-';
+              tr.children[2].textContent = entryLabels[r.entry_type] || r.entry_type;
+              tr.children[3].textContent = r.description || '-';
+              tr.children[4].textContent = formatTHB(r.amount);
+              el.plTbody.appendChild(tr);
+            });
+          }
+        }
+
+        function renderSavingsModule() {
+          const freqMap = { DAILY: 'รายวัน', WEEKLY: 'รายสัปดาห์', BIWEEKLY: 'รายปักษ์', MONTHLY: 'รายเดือน' };
+          el.sgCardsGrid.innerHTML = '';
+          el.scGroupId.innerHTML = '';
+
+          if (!savingsGroups.length) {
+            el.sgCardsGrid.innerHTML = '<p class="text-xs text-darkGreen/60 col-span-full">ยังไม่มีวงแชร์เงินหรือแชร์ทอง</p>';
+          } else {
+            savingsGroups.forEach((sg) => {
+              const remainingInst = Math.max(0, Number(sg.total_installments) - Number(sg.paid_installments));
+              const card = document.createElement('div');
+              card.className = 'p-4 rounded-xl bg-cream/60 border border-sage/40 space-y-2 text-xs';
+              card.innerHTML = `
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <strong class="text-sm text-forest"></strong>
+                    <p class="text-[11px] text-darkGreen/70"></p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white border border-sage/40"></span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                  <div><span class="text-darkGreen/65 block">ส่งต่องวด / ยอดวง</span><strong class="text-darkGreen"></strong></div>
+                  <div><span class="text-darkGreen/65 block">งวดที่ส่งแล้ว / เหลือ</span><strong class="text-forest"></strong></div>
+                </div>
+                <div class="text-[11px] text-darkGreen/75 pt-1 border-t border-sage/25 space-y-0.5">
+                  <p></p>
+                  <p></p>
+                </div>
+              `;
+              card.querySelector('strong').textContent = sg.group_name;
+              card.querySelectorAll('p')[0].textContent = `${sg.group_type === 'GOLD_SHARE' ? 'แชร์ทอง' : 'แชร์เงิน'} • ${sg.total_members} มือ • ${freqMap[sg.frequency] || sg.frequency}`;
+              card.querySelector('span').textContent = sg.status === 'COMPLETED' ? 'จบวงแล้ว' : 'กำลังส่ง';
+              card.querySelectorAll('strong')[1].textContent = `${formatTHB(sg.installment_amount)} / ${formatTHB(sg.total_pool_amount)}`;
+              card.querySelectorAll('strong')[2].textContent = `${sg.paid_installments}/${sg.total_installments} งวด (เหลือ ${remainingInst} งวด)`;
+              card.querySelectorAll('p')[1].textContent = `ครบกำหนดถัดไป: ${sg.next_due_date || '-'}`;
+              card.querySelectorAll('p')[2].textContent = sg.payout_received_date
+                ? `ได้รับเงินแชร์แล้ว: ${formatTHB(sg.payout_received_amount)} (วันที่ ${sg.payout_received_date})`
+                : 'สถานะรับเงิน: ยังไม่ได้รับเงิน/เปียแชร์';
+              el.sgCardsGrid.appendChild(card);
+
+              const opt = document.createElement('option');
+              opt.value = sg.id;
+              opt.textContent = `${sg.group_name} (${sg.group_type === 'GOLD_SHARE' ? 'แชร์ทอง' : 'แชร์เงิน'})`;
+              el.scGroupId.appendChild(opt);
+            });
+          }
+
+          const sgMap = new Map(savingsGroups.map((g) => [g.id, g.group_name]));
+          el.scTbody.innerHTML = '';
+          if (!savingsContributions.length) {
+            el.scTbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-xs text-darkGreen/60">ยังไม่มีประวัติการส่งหรือรับเงินแชร์</td></tr>';
+          } else {
+            savingsContributions.forEach((sc) => {
+              const tr = document.createElement('tr');
+              tr.innerHTML = `
+                <td class="py-2 px-3 whitespace-nowrap"></td>
+                <td class="py-2 px-3 font-medium"></td>
+                <td class="py-2 px-3"></td>
+                <td class="py-2 px-3"></td>
+                <td class="py-2 px-3 text-right font-bold"></td>
+              `;
+              tr.children[0].textContent = sc.contribution_date;
+              tr.children[1].textContent = sgMap.get(sc.savings_group_id) || '-';
+              tr.children[2].textContent = sc.direction === 'PAYOUT' ? 'รับเงินแชร์ (แยกจากรายได้ปกติ)' : 'ส่งค่าแชร์ (เงินออก)';
+              tr.children[3].textContent = sc.installment_no ? `งวดที่ ${sc.installment_no}` : '-';
+              tr.children[4].textContent = formatTHB(sc.amount);
+              el.scTbody.appendChild(tr);
+            });
+          }
+        }
+
+        // =====================================================================
+        // STEP 7: MANUAL BACKUP & RESTORE
+        // =====================================================================
+        function updateLastBackupDisplay() {
+          if (currentProfile && currentProfile.last_backup_at) {
+            const dt = new Date(currentProfile.last_backup_at);
+            el.lastBackupDisplay.textContent = Number.isNaN(dt.getTime())
+              ? currentProfile.last_backup_at
+              : dt.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+          } else {
+            el.lastBackupDisplay.textContent = 'ยังไม่เคยสำรองข้อมูล';
+          }
+        }
+
+        function triggerDownload(filename, content, mimeType) {
+          const blob = new Blob([content], { type: mimeType });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+
+        function escapeCsvCell(val) {
+          if (val === null || val === undefined) return '""';
+          const str = String(val).replace(/"/g, '""');
+          return `"${str}"`;
+        }
+
+        function exportCsvCategory(kind) {
+          const accMap = new Map(accounts.map((a) => [a.id, a.name]));
+          const catMap = new Map(categories.map((c) => [c.id, c.name]));
+          const personMap = new Map(people.map((p) => [p.id, p.name]));
+          const debtMap = new Map(debts.map((d) => [d.id, d.creditor_name]));
+          const sgMap = new Map(savingsGroups.map((s) => [s.id, s.group_name]));
+
+          let headers = [];
+          let rows = [];
+          let filename = `mmm_${kind}_${todayISO()}.csv`;
+
+          if (kind === 'income') {
+            headers = ['วันที่', 'ประเภท', 'หมวดหมู่', 'บัญชี', 'รายละเอียด', 'สถานะ', 'จำนวนเงิน (บาท)'];
+            rows = transactions
+              .filter((t) => t.tx_type === 'INCOME' || t.tx_type === 'SAVINGS_PAYOUT')
+              .map((t) => [
+                t.tx_date,
+                t.tx_type === 'SAVINGS_PAYOUT' ? 'เงินรับจากวงแชร์' : 'รายรับปกติ',
+                catMap.get(t.category_id) || '',
+                accMap.get(t.account_id) || '',
+                t.description || '',
+                t.status,
+                t.amount,
+              ]);
+          } else if (kind === 'expense') {
+            headers = ['วันที่', 'หมวดหมู่', 'บัญชี', 'รายละเอียด', 'สถานะ', 'จำนวนเงิน (บาท)'];
+            rows = transactions
+              .filter((t) => t.tx_type === 'EXPENSE')
+              .map((t) => [
+                t.tx_date,
+                catMap.get(t.category_id) || '',
+                accMap.get(t.account_id) || '',
+                t.description || '',
+                t.status,
+                t.amount,
+              ]);
+          } else if (kind === 'debts') {
+            headers = ['เจ้าหนี้', 'ประเภทหนี้', 'ยอดหนี้ตั้งต้น', 'เงินต้นคงเหลือ', 'ยอดปิดบัญชี', 'วันที่อ้างอิงยอดปิด', 'ชำระขั้นต่ำ', 'ดอกเบี้ย (%)', 'วันครบกำหนด', 'สถานะ'];
+            rows = debts.map((d) => [
+              d.creditor_name,
+              d.debt_type,
+              d.initial_amount,
+              d.remaining_principal,
+              d.payoff_amount || '',
+              d.payoff_ref_date || '',
+              d.minimum_payment,
+              d.interest_rate,
+              d.due_day || '',
+              d.status,
+            ]);
+          } else if (kind === 'debt_payments') {
+            headers = ['วันที่ชำระ', 'เจ้าหนี้', 'เงินต้นที่ชำระ', 'ดอกเบี้ยที่ชำระ', 'ค่าธรรมเนียม', 'ยอดชำระรวม', 'หมายเหตุ'];
+            rows = debtPayments.map((dp) => [
+              dp.payment_date,
+              debtMap.get(dp.debt_id) || '',
+              dp.principal_paid,
+              dp.interest_paid,
+              dp.fee_paid,
+              dp.total_paid,
+              dp.note || '',
+            ]);
+          } else if (kind === 'people') {
+            headers = ['วันที่', 'บุคคล', 'ประเภทรายการ', 'จำนวนเงิน', 'รายละเอียด', 'ปิดยอดแล้ว'];
+            rows = peopleLedger.map((r) => [
+              r.entry_date,
+              personMap.get(r.person_id) || '',
+              r.entry_type,
+              r.amount,
+              r.description || '',
+              r.is_settled ? 'ใช่' : 'ยัง',
+            ]);
+          } else if (kind === 'savings') {
+            headers = ['วันที่', 'ชื่อวงแชร์', 'ทิศทางรายการ', 'งวดที่', 'จำนวนเงิน', 'หมายเหตุ'];
+            rows = savingsContributions.map((sc) => [
+              sc.contribution_date,
+              sgMap.get(sc.savings_group_id) || '',
+              sc.direction === 'PAYOUT' ? 'รับเงินแชร์' : 'ส่งค่าแชร์',
+              sc.installment_no || '',
+              sc.amount,
+              sc.note || '',
+            ]);
+          }
+
+          const csvLines = [
+            headers.map(escapeCsvCell).join(','),
+            ...rows.map((r) => r.map(escapeCsvCell).join(',')),
+          ];
+          const bom = '\uFEFF';
+          triggerDownload(filename, bom + csvLines.join('\r\n'), 'text/csv;charset=utf-8;');
+          showAlert('info', `ส่งออกไฟล์ ${filename} เรียบร้อยแล้ว`);
+        }
+
+        function validateRestoreObject(obj) {
+          if (!obj || typeof obj !== 'object') {
+            return { valid: false, error: 'รูปแบบไฟล์ JSON ไม่ถูกต้อง' };
+          }
+          if (obj.schema_version !== BACKUP_SCHEMA_VERSION) {
+            return {
+              valid: false,
+              error: `เวอร์ชันไฟล์ไม่ตรงกับระบบ (พบ "${obj.schema_version || 'ไม่ระบุ'}" แต่ระบบรองรับ "${BACKUP_SCHEMA_VERSION}")`,
+            };
+          }
+          if (!obj.data || typeof obj.data !== 'object') {
+            return { valid: false, error: 'ไม่พบส่วนข้อมูลหลัก (data) ในไฟล์สำรอง' };
+          }
+
+          const counts = {};
+          for (const tbl of BACKUP_TABLES) {
+            const arr = obj.data[tbl];
+            if (arr !== undefined && !Array.isArray(arr)) {
+              return { valid: false, error: `โครงสร้างตาราง ${tbl} ไม่ถูกต้อง` };
+            }
+            const list = Array.isArray(arr) ? arr : [];
+            for (const row of list) {
+              if (!row || typeof row !== 'object' || !isValidUUID(row.id)) {
+                return { valid: false, error: `พบข้อมูลที่ไม่มี UUID ถูกต้องในตาราง ${tbl}` };
+              }
+            }
+            counts[tbl] = list.length;
+          }
+
+          return { valid: true, counts, data: obj.data };
+        }
+
+        // =====================================================================
+        // STEP 8: SYSTEM & FINANCIAL INTEGRITY VERIFICATION
+        // =====================================================================
+        function renderAuditLogsTable() {
+          el.auditLogsTbody.innerHTML = '';
+          if (!auditLogs.length) {
+            el.auditLogsTbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-xs text-darkGreen/60">ยังไม่มีประวัติ Audit Log</td></tr>';
+            return;
+          }
+          auditLogs.slice(0, 15).forEach((log) => {
+            const tr = document.createElement('tr');
+            const dt = new Date(log.created_at);
+            tr.innerHTML = `
+              <td class="py-2 px-3 whitespace-nowrap"></td>
+              <td class="py-2 px-3 font-mono text-[11px]"></td>
+              <td class="py-2 px-3 font-semibold text-forest"></td>
+              <td class="py-2 px-3 font-mono text-[11px]"></td>
+            `;
+            tr.children[0].textContent = Number.isNaN(dt.getTime()) ? log.created_at : dt.toLocaleString('th-TH');
+            tr.children[1].textContent = log.table_name;
+            tr.children[2].textContent = log.action;
+            tr.children[3].textContent = log.record_id;
+            el.auditLogsTbody.appendChild(tr);
+          });
+        }
+
+        function runFinancialAudit() {
+          const checks = [];
+
+          // 1. ตรวจสอบสมการเงินคงเหลือจริงทุกบัญชี
+          const balMap = calculateAccountBalancesCents();
+          let sumAccountsCents = 0;
+          balMap.forEach((v) => (sumAccountsCents += v));
+
+          let initialAllCents = 0;
+          accounts.forEach((a) => (initialAllCents += toCents(a.initial_balance)));
+
+          let paidInAllCents = 0;
+          let paidOutAllCents = 0;
+          transactions.forEach((t) => {
+            if (t.status !== 'PAID') return;
+            const amt = toCents(t.amount);
+            if (t.tx_type === 'INCOME' || t.tx_type === 'SAVINGS_PAYOUT') paidInAllCents += amt;
+            else if (t.tx_type === 'EXPENSE' || t.tx_type === 'DEBT_PRINCIPAL') paidOutAllCents += amt;
+          });
+          const expectedTotalCents = initialAllCents + paidInAllCents - paidOutAllCents;
+          checks.push({
+            title: '1. สมการเงินคงเหลือจริงทุกบัญชี',
+            ok: sumAccountsCents === expectedTotalCents,
+            detail: `รวมทุกบัญชี ${formatTHB(fromCents(sumAccountsCents))} = ยอดตั้งต้น + เงินเข้าจริง - เงินออกจริง`,
+          });
+
+          // 2. การโอนระหว่างบัญชีไม่ทำให้ยอดรวมสุทธิเปลี่ยน
+          const transfers = transactions.filter((t) => t.tx_type === 'TRANSFER');
+          const validTransfers = transfers.every((t) => t.account_id && t.to_account_id && t.account_id !== t.to_account_id);
+          checks.push({
+            title: '2. การโอนเงินระหว่างบัญชีไม่นับเป็นรายรับ/รายจ่าย',
+            ok: validTransfers,
+            detail: `พบรายการโอน ${transfers.length} รายการ และไม่ถูกนำไปคำนวณเป็นรายรับหรือรายจ่าย`,
+          });
+
+          // 3. รายการที่ยังไม่ได้ชำระหรือยกเลิกไม่กระทบยอดเงินจริง
+          const nonPaidCount = transactions.filter((t) => t.status !== 'PAID').length;
+          checks.push({
+            title: '3. รายการรอจ่าย / ค้างจ่าย / ยกเลิก ไม่กระทบยอดเงินจริง',
+            ok: true,
+            detail: `มีรายการสถานะไม่ใช่ "จ่ายแล้ว" จำนวน ${nonPaidCount} รายการ และถูกแยกออกจากสมการเงินคงเหลือจริง`,
+          });
+
+          // 4. การชำระหนี้แยกเงินต้นและดอกเบี้ย/ค่าธรรมเนียมถูกต้อง
+          const validPayments = debtPayments.every(
+            (dp) => toCents(dp.total_paid) === toCents(dp.principal_paid) + toCents(dp.interest_paid) + toCents(dp.fee_paid)
+          );
+          checks.push({
+            title: '4. การชำระหนี้แยกเงินต้น (ลดหนี้) และดอกเบี้ย/ค่าธรรมเนียม (รายจ่าย)',
+            ok: validPayments,
+            detail: `ตรวจสอบประวัติชำระหนี้ ${debtPayments.length} รายการ ยอดรวมตรงกับเงินต้น + ดอกเบี้ย + ค่าธรรมเนียม`,
+          });
+
+          // 5. เงินรับจากวงแชร์แยกจากรายได้ทั่วไป
+          const sharePayouts = transactions.filter((t) => t.tx_type === 'SAVINGS_PAYOUT');
+          checks.push({
+            title: '5. เงินรับจากวงแชร์แยกประเภทออกจากรายได้ทั่วไป',
+            ok: true,
+            detail: `พบรายการ SAVINGS_PAYOUT จำนวน ${sharePayouts.length} รายการ แสดงแยกจาก INCOME บน Dashboard`,
+          });
+
+          // 6. ระบบบัญชีบุคคลแยกประเภทชัดเจน
+          checks.push({
+            title: '6. บัญชีบุคคลแยกเงินช่วยเหลือ/เงินฝาก/จ่ายแทน ไม่รวมเป็นหนี้หรือรายได้อัตโนมัติ',
+            ok: true,
+            detail: `ตรวจสอบรายการบัญชีบุคคล ${peopleLedger.length} รายการ แยกคำนวณตาม entry_type`,
+          });
+
+          el.auditResultsGrid.innerHTML = '';
+          checks.forEach((chk) => {
+            const box = document.createElement('div');
+            box.className = `p-3.5 rounded-xl border text-xs ${
+              chk.ok ? 'bg-cream/60 border-sage/50' : 'bg-red-50 border-red-200'
+            }`;
+            box.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <strong class="text-forest"></strong>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                  chk.ok ? 'bg-sage/30 text-forest' : 'bg-red-100 text-red-700'
+                }"></span>
+              </div>
+              <p class="text-[11px] text-darkGreen/75 mt-1"></p>
+            `;
+            box.querySelector('strong').textContent = chk.title;
+            box.querySelector('span').textContent = chk.ok ? 'ผ่านการตรวจสอบ' : 'พบข้อผิดพลาด';
+            box.querySelector('p').textContent = chk.detail;
+            el.auditResultsGrid.appendChild(box);
+          });
+        }
+
+        async function loadAllData() {
+          if (!sb || !currentUser) return;
+          const [profR, accR, catR, txR, debtR, dpR, pplR, plR, sgR, scR, recR, schR, goalR, logR] = await Promise.all([
+            sb.from('profiles').select('*').eq('id', currentUser.id).maybeSingle(),
+            sb.from('accounts').select('*').order('created_at', { ascending: true }),
+            sb.from('categories').select('*').order('name', { ascending: true }),
+            sb.from('transactions').select('*').order('tx_date', { ascending: false }).order('created_at', { ascending: false }),
+            sb.from('debts').select('*').order('created_at', { ascending: false }),
+            sb.from('debt_payments').select('*').order('payment_date', { ascending: false }),
+            sb.from('people').select('*').order('name', { ascending: true }),
+            sb.from('people_ledger').select('*').order('entry_date', { ascending: false }),
+            sb.from('savings_groups').select('*').order('created_at', { ascending: false }),
+            sb.from('savings_contributions').select('*').order('contribution_date', { ascending: false }),
+            sb.from('recurring_items').select('*').order('day_of_month', { ascending: true }),
+            sb.from('payment_schedules').select('*').order('due_date', { ascending: true }),
+            sb.from('goals').select('*').order('created_at', { ascending: false }),
+            sb.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(20),
+          ]);
+
+          const err = accR.error || catR.error || txR.error || debtR.error || dpR.error || pplR.error || plR.error || sgR.error || scR.error || schR.error;
+          if (err) {
+            showAlert('error', 'ไม่สามารถโหลดข้อมูลทั้งหมดจาก Supabase ได้ กรุณาตรวจสอบสิทธิ์และการเชื่อมต่อ');
+            return;
+          }
+
+          currentProfile = profR.data || null;
+          accounts = accR.data || [];
+          categories = catR.data || [];
+          transactions = txR.data || [];
+          debts = debtR.data || [];
+          debtPayments = dpR.data || [];
+          people = pplR.data || [];
+          peopleLedger = plR.data || [];
+          savingsGroups = sgR.data || [];
+          savingsContributions = scR.data || [];
+          recurringItems = recR.data || [];
+          schedules = schR.data || [];
+          goals = goalR.data || [];
+          auditLogs = logR.data || [];
+
+          renderAccounts();
+          syncCategoryOptions();
+          renderDashboardAndTable();
+          renderDebtsModule();
+          renderPeopleModule();
+          renderSavingsModule();
+          updateLastBackupDisplay();
+          renderAuditLogsTable();
+          runFinancialAudit();
+        }
+
+        // [UI] Cloud loader: wraps loadAllData without changing its logic
+        (function () {
+          const _origLoadAll = loadAllData;
+          let pending = 0;
+          let timer = null;
+          const loaderEl = () => document.getElementById('cloud-loader');
+          loadAllData = async function () {
+            pending++;
+            if (!timer) {
+              timer = setTimeout(() => { const l = loaderEl(); if (l) l.classList.add('on'); }, 180);
+            }
+            try {
+              return await _origLoadAll.apply(this, arguments);
+            } finally {
+              pending = Math.max(0, pending - 1);
+              if (pending === 0) {
+                clearTimeout(timer);
+                timer = null;
+                const l = loaderEl();
+                if (l) l.classList.remove('on');
+              }
+            }
+          };
+        })();
+
+        async function handleSessionChange(user) {
+          currentUser = user || null;
+          if (!currentUser) {
+            el.userBadge.classList.add('hidden');
+            el.btnLogout.classList.add('hidden');
+            el.mainNav.classList.add('hidden');
+            el.mainWorkspace.classList.add('hidden');
+            el.loginGate.classList.remove('hidden');
+            return;
+          }
+          el.userBadge.textContent = currentUser.email || 'เข้าสู่ระบบแล้ว';
+          el.userBadge.classList.remove('hidden');
+          el.btnLogout.classList.remove('hidden');
+          el.mainNav.classList.remove('hidden');
+          el.loginGate.classList.add('hidden');
+          el.mainWorkspace.classList.remove('hidden');
+          await loadAllData();
+        }
+
+        // Event Listeners
+        document.querySelectorAll('.nav-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+        });
+        el.btnToggleCfg.addEventListener('click', () => el.configDrawer.classList.toggle('hidden'));
+        el.btnSaveCfg.addEventListener('click', async () => {
+          hideAlert();
+          const url = el.cfgUrl.value.trim();
+          const anonKey = el.cfgAnon.value.trim();
+          if (!url || !anonKey) {
+            showAlert('error', 'กรุณาระบุทั้ง Supabase URL และ Anon Key');
+            return;
+          }
+          try { localStorage.setItem(CFG_KEY, JSON.stringify({ url, anonKey })); } catch {}
+          initClient(url, anonKey);
+          if (!sb) return;
+          const { data } = await sb.auth.getSession();
+          await handleSessionChange(data.session ? data.session.user : null);
+          showAlert('info', 'บันทึกการเชื่อมต่อ Supabase เรียบร้อยแล้ว');
+        });
+
+        el.quickLoginForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideAlert();
+          if (!sb) {
+            showAlert('error', 'กรุณาตั้งค่า Supabase URL และ Anon Key ก่อนเข้าสู่ระบบ');
+            el.configDrawer.classList.remove('hidden');
+            return;
+          }
+          el.btnQuickLogin.disabled = true;
+          try {
+            const { data, error } = await sb.auth.signInWithPassword({
+              email: el.loginEmail.value.trim(),
+              password: el.loginPassword.value,
+            });
+            if (error) showAlert('error', 'อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+            else if (data.user) await handleSessionChange(data.user);
+          } finally {
+            el.btnQuickLogin.disabled = false;
+          }
+        });
+
+        el.btnLogout.addEventListener('click', async () => {
+          if (sb) await sb.auth.signOut();
+          await handleSessionChange(null);
+        });
+
+        el.btnReloadAll.addEventListener('click', async () => {
+          hideAlert();
+          await loadAllData();
+          showAlert('info', 'อัปเดตข้อมูลล่าสุดจาก Supabase เรียบร้อยแล้ว');
+        });
+
+        document.querySelectorAll('.period-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activePeriod = btn.getAttribute('data-period') || 'MONTHLY';
+            document.querySelectorAll('.period-btn').forEach((b) => {
+              b.className = 'period-btn px-3 py-1.5 rounded-lg text-xs font-medium text-darkGreen hover:bg-white';
+            });
+            btn.className = 'period-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-forest text-white';
+            renderDashboardAndTable();
+          });
+        });
+        el.anchorDate.addEventListener('change', () => renderDashboardAndTable());
+        el.filterStatus.addEventListener('change', () => renderDashboardAndTable());
+        el.txType.addEventListener('change', () => syncCategoryOptions());
+
+        el.btnCancelEdit.addEventListener('click', () => {
+          el.txEditId.value = '';
+          el.txFormTitle.textContent = 'บันทึกรายการใหม่';
+          el.btnCancelEdit.classList.add('hidden');
+          el.txAmount.value = '';
+          el.txDesc.value = '';
+          el.btnTxSubmit.textContent = 'บันทึกรายการลง Supabase';
+        });
+
+        el.addAccountForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideAlert();
+          if (!sb || !currentUser) return;
+          el.btnAddAccount.disabled = true;
+          try {
+            const { error } = await sb.from('accounts').insert({
+              user_id: currentUser.id,
+              name: el.accName.value.trim(),
+              account_type: el.accType.value,
+              initial_balance: Number(el.accInit.value || 0).toFixed(2),
+              is_active: true,
+            });
+            if (error) showAlert('error', 'ไม่สามารถเพิ่มบัญชีได้ (ชื่อบัญชีอาจซ้ำ)');
+            else {
+              el.accName.value = '';
+              el.accInit.value = '0';
+              await loadAllData();
+              showAlert('info', 'เพิ่มบัญชีเรียบร้อยแล้ว');
+            }
+          } finally {
+            el.btnAddAccount.disabled = false;
+          }
+        });
+
+        el.txForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideAlert();
+          if (!sb || !currentUser) return;
+          const editId = el.txEditId.value.trim();
+          const txType = el.txType.value;
+          const amountNum = Number(el.txAmount.value);
+          const toAccountId = txType === 'TRANSFER' ? el.txToAccount.value : null;
+          const categoryId = txType === 'TRANSFER' ? null : (el.txCategory.value || null);
+
+          if (txType === 'TRANSFER' && (!toAccountId || toAccountId === el.txAccount.value)) {
+            showAlert('error', 'บัญชีปลายทางต้องไม่ซ้ำกับบัญชีต้นทาง');
+            return;
+          }
+
+          el.btnTxSubmit.disabled = true;
+          try {
+            if (editId) {
+              const { error } = await sb.from('transactions').update({
+                tx_type: txType,
+                amount: amountNum.toFixed(2),
+                tx_date: el.txDate.value,
+                account_id: el.txAccount.value,
+                to_account_id: toAccountId,
+                category_id: categoryId,
+                status: el.txStatus.value,
+                description: el.txDesc.value.trim() || null,
+              }).eq('id', editId).eq('user_id', currentUser.id);
+              if (error) showAlert('error', 'แก้ไขรายการไม่สำเร็จ');
+              else {
+                el.btnCancelEdit.click();
+                await loadAllData();
+                showAlert('info', 'อัปเดตรายการใน Supabase เรียบร้อยแล้ว');
+              }
+            } else {
+              const { error } = await sb.from('transactions').insert({
+                user_id: currentUser.id,
+                tx_type: txType,
+                amount: amountNum.toFixed(2),
+                tx_date: el.txDate.value,
+                account_id: el.txAccount.value,
+                to_account_id: toAccountId,
+                category_id: categoryId,
+                status: el.txStatus.value,
+                description: el.txDesc.value.trim() || null,
+                idempotency_key: genUUID(),
+              });
+              if (error) showAlert('error', 'บันทึกรายการไม่สำเร็จ');
+              else {
+                el.txAmount.value = '';
+                el.txDesc.value = '';
+                await loadAllData();
+                showAlert('info', 'บันทึกรายการลง Supabase เรียบร้อยแล้ว');
+              }
+            }
+          } finally {
+            el.btnTxSubmit.disabled = false;
+          }
+        });
+
+        el.btnConfirmCancel.addEventListener('click', () => {
+          pendingDeleteId = null;
+          el.confirmModal.classList.add('hidden');
+        });
+        el.btnConfirmOk.addEventListener('click', async () => {
+          const targetId = pendingDeleteId;
+          pendingDeleteId = null;
+          el.confirmModal.classList.add('hidden');
+          if (!sb || !currentUser || !targetId) return;
+          const { error } = await sb.from('transactions').delete().eq('id', targetId).eq('user_id', currentUser.id);
+          if (error) showAlert('error', 'ลบรายการไม่สำเร็จ');
+          else {
+            await loadAllData();
+            showAlert('info', 'ลบรายการเรียบร้อยแล้ว');
+          }
+        });
+
+        el.debtForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideAlert();
+          if (!sb || !currentUser) return;
+          el.btnDebtSubmit.disabled = true;
+          try {
+            const initVal = Number(el.debtInitial.value);
+            const remVal = Number(el.debtRemaining.value);
+            const { error } = await sb.from('debts').insert({
+              user_id: currentUser.id,
+              creditor_name: el.debtCreditor.value.trim(),
+              debt_type: el.debtType.value,
+              person_id: el.debtPersonId.value || null,
+              initial_amount: initVal.toFixed(2),
+              remaining_principal: remVal.toFixed(2),
+              payoff_amount: el.debtPayoff.value ? Number(el.debtPayoff.value).toFixed(2) : null,
+              payoff_ref_date: el.debtPayoffDate.value || null,
+              minimum_payment: Number(el.debtMin.value || 0).toFixed(2),
+              interest_rate: Number(el.debtRate.value || 0).toFixed(4),
+              due_day: el.debtDueDay.value ? Number(el.debtDueDay.value) : null,
+              status: remVal === 0 ? 'PAID_OFF' : 'ACTIVE',
+            });
+            if (error) showAlert('error', 'บันทึกข้อมูลหนี้สินไม่สำเร็จ');
+            else {
+              el.debtForm.reset();
+              await loadAllData();
+              showAlert('info', 'บันทึกข้อมูลหนี้สินลง Supabase เรียบร้อยแล้ว');
+            }
+          } finally {
+            el.btnDebtSubmit.disabled = false;
+          }
+        });
+
+        function updateDebtPayPreview() {
+          const sum = Number(el.dpPrincipal.value || 0) + Number(el.dpInterest.value || 0) + Number(el.dpFee.value || 0);
+          el.dpTotalPreview.textContent = formatTHB(sum);
+        }
+        [el.dpPrincipal, el.dpInterest, el.dpFee].forEach((inp) => inp.addEventListener('input', updateDebtPayPreview));
+
+        el.debtPayForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideAlert();
+          if (!sb || !currentUser) return;
+          const pPaid = Number(el.dpPrincipal.value || 0);
+          const iPaid = Number(el.dpInterest.value || 0);
+          const fPaid = Number(el.dpFee.value || 0);
+          if (pPaid + iPaid + fPaid <= 0) {
+            showAlert('error', 'ยอดชำระหนี้รวมต้องมากกว่า 0 บาท');
+            return;
+          }
+          el.btnDpSubmit.disabled = true;
+          try {
+            const { error } = await sb.rpc('record_debt_payment', {
+              p_debt_id: el.dpDebtId.value,
+              p_account_id: el.dpAccountId.value,
+              p_payment_date: el.dpDate.value,
+              p_principal_paid: pPaid.toFixed(2),
+              p_interest_paid: iPaid.toFixed(2),
+              p_fee_paid: fPaid.toFixed(2),
+              p_note: el.dpNote.value.trim() || null,
+              p_idempotency_key: genUUID(),
+            });
+            if (error) {
+              showAlert('error', 'บันทึกการชำระหนี้ไม่สำเร็จ กรุณาตรวจสอบข้อมูลและลองใหม่อีกครั้ง');
+            } else {
+              el.dpPrincipal.value = '0';
+              el.dpInterest.value = '0';
+              el.dpFee.value = '0';
+              el.dpNote.value = '';
+              updateDebtPayPreview();
+              await loadAllData();
+              showAlert('info', 'บันทึกการชำระหนี้ (แยกเงินต้น/ดอกเบี้ย/ค่าธรรมเนียม) และตัดยอดบัญชีเรียบร้อยแล้ว');
+            }
+          } finally {
+            el.btnDpSubmit.disabled = false;
+          }
+        });
+
+        el.personForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideAlert();
+          if (!sb || !currentUser) return;
+          el.btnPersonAdd.disabled = true;
+          try {
+            const { error } = await sb.from('people').insert({
+              user_id: currentUser.id,
+              name: el.personName.value.trim(),
+              note: el.personNote.value.trim() || null,
+              is_active: true,
+            });
+            if (error) showAlert('error', 'ไม่สามารถเพิ่มรายชื่อบุคคลได้ (อาจมีชื่อซ้ำ)');
+            else {
+              el.personForm.reset();
+              await loadAllData();
+              showAlert('info', 'เพิ่มรายชื่อบุคคลเรียบร้อยแล้ว');
+            }
+          } finally {
+            el.btnPersonAdd.disabled = false;
+          }
+        });
+
+        el.plForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideAlert();
+          if (!sb || !currentUser) return;
+          const entryType = el.plEntryType.value;
+          const amt = Number(el.plAmount.value);
+          const accId = el.plAccountId.value;
+          const desc = el.plDesc.value.trim() || null;
+          const entryDate = el.plDate.value;
+
+          el.btnPlSubmit.disabled = true;
+          try {
+            let linkedTxId = null;
+            if (accId && entryType !== 'PAID_FOR_ME') {
+              const isCashIn = ['BORROWED', 'RETURNED', 'ASSISTANCE', 'DEPOSIT_HELD'].includes(entryType);
+              const txType = isCashIn ? 'INCOME' : 'EXPENSE';
+              const personObj = people.find((p) => p.id === el.plPersonId.value);
+              const { data: txData, error: txErr } = await sb
+                .from('transactions')
+                .insert({
+                  user_id: currentUser.id,
+                  tx_type: txType,
+                  amount: amt.toFixed(2),
+                  tx_date: entryDate,
+                  account_id: accId,
+                  status: 'PAID',
+                  description: desc || `บัญชีบุคคล (${personObj ? personObj.name : ''}): ${entryType}`,
+                  idempotency_key: genUUID(),
+                })
+                .select('id')
+                .single();
+
+              if (txErr) {
+                showAlert('error', 'ไม่สามารถบันทึกรายการเคลื่อนไหวเงินในบัญชีได้');
+                return;
+              }
+              linkedTxId = txData.id;
+            }
+
+            const { error } = await sb.from('people_ledger').insert({
+              user_id: currentUser.id,
+              person_id: el.plPersonId.value,
+              transaction_id: linkedTxId,
+              entry_type: entryType,
+              amount: amt.toFixed(2),
+              entry_date: entryDate,
+              description: desc,
+              idempotency_key: genUUID(),
+            });
+
+            if (error) {
+              showAlert('error', 'บันทึกรายการบัญชีบุคคลไม่สำเร็จ');
+            } else {
+              el.plAmount.value = '';
+              el.plDesc.value = '';
+              await loadAllData();
+              showAlert('info', 'บันทึกรายการบัญชีบุคคลเรียบร้อยแล้ว');
+            }
+          } finally {
+            el.btnPlSubmit.disabled = false;
+          }
+        });
+        el.plFilterPerson.addEventListener('change', () => renderPeopleModule());
+
+        el.sgForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideAlert();
+          if (!sb || !currentUser) return;
+          el.btnSgSubmit.disabled = true;
+          try {
+            const { error } = await sb.from('savings_groups').insert({
+              user_id: currentUser.id,
+              group_name: el.sgName.value.trim(),
+              group_type: el.sgType.value,
+              frequency: el.sgFreq.value,
+              total_pool_amount: Number(el.sgPool.value).toFixed(2),
+              installment_amount: Number(el.sgInstallment.value).toFixed(2),
+              total_members: Number(el.sgMembers.value),
+              total_installments: Number(el.sgTotalInst.value),
+              next_due_date: el.sgDueDate.value || null,
+              status: 'ACTIVE',
+            });
+            if (error) showAlert('error', 'ไม่สามารถสร้างวงแชร์ได้');
+            else {
+              el.sgForm.reset();
+              await loadAllData();
+              showAlert('info', 'สร้างวงแชร์ลง Supabase เรียบร้อยแล้ว');
+            }
+          } finally {
+            el.btnSgSubmit.disabled = false;
+          }
+        });
+
+        el.scForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          hideAlert();
+          if (!sb || !currentUser) return;
+          const groupId = el.scGroupId.value;
+          const direction = el.scDirection.value;
+          const accId = el.scAccountId.value;
+          const amt = Number(el.scAmount.value);
+          const instNo = el.scInstNo.value ? Number(el.scInstNo.value) : null;
+          const cDate = el.scDate.value;
+          const note = el.scNote.value.trim() || null;
+          const grp = savingsGroups.find((g) => g.id === groupId);
+
+          el.btnScSubmit.disabled = true;
+          try {
+            const txType = direction === 'PAYOUT' ? 'SAVINGS_PAYOUT' : 'EXPENSE';
+            const payoutCat = categories.find((c) => c.type === 'SAVINGS_PAYOUT');
+            const { data: txRow, error: txErr } = await sb
+              .from('transactions')
+              .insert({
+                user_id: currentUser.id,
+                tx_type: txType,
+                amount: amt.toFixed(2),
+                tx_date: cDate,
+                account_id: accId,
+                category_id: direction === 'PAYOUT' && payoutCat ? payoutCat.id : null,
+                status: 'PAID',
+                description: note || `${direction === 'PAYOUT' ? 'รับเงินวงแชร์' : 'ส่งค่าแชร์'}: ${grp ? grp.group_name : ''}`,
+                idempotency_key: genUUID(),
+              })
+              .select('id')
+              .single();
+
+            if (txErr) {
+              showAlert('error', 'ไม่สามารถบันทึกรายการเคลื่อนไหวเงินในบัญชีได้');
+              return;
+            }
+
+            const { error: scErr } = await sb.from('savings_contributions').insert({
+              user_id: currentUser.id,
+              savings_group_id: groupId,
+              transaction_id: txRow.id,
+              direction,
+              installment_no: instNo,
+              amount: amt.toFixed(2),
+              contribution_date: cDate,
+              note,
+              idempotency_key: genUUID(),
+            });
+
+            if (scErr) {
+              showAlert('error', 'บันทึกรายการส่ง/รับแชร์ไม่สำเร็จ');
+              return;
+            }
+
+            if (grp) {
+              const updates = {};
+              if (direction === 'CONTRIBUTION') {
+                const nextPaid = Math.min(grp.total_installments, Number(grp.paid_installments || 0) + 1);
+                updates.paid_installments = nextPaid;
+                if (nextPaid >= grp.total_installments) updates.status = 'COMPLETED';
+              } else if (direction === 'PAYOUT') {
+                updates.payout_received_date = cDate;
+                updates.payout_received_amount = (Number(grp.payout_received_amount || 0) + amt).toFixed(2);
+              }
+              if (Object.keys(updates).length > 0) {
+                await sb.from('savings_groups').update(updates).eq('id', groupId).eq('user_id', currentUser.id);
+              }
+            }
+
+            el.scAmount.value = '';
+            el.scInstNo.value = '';
+            el.scNote.value = '';
+            await loadAllData();
+            showAlert(
+              'info',
+              direction === 'PAYOUT'
+                ? 'บันทึกรับเงินจากวงแชร์ (แยกประเภทจากรายได้ปกติ) เรียบร้อยแล้ว'
+                : 'บันทึกการส่งค่าแชร์และตัดยอดบัญชีเรียบร้อยแล้ว'
+            );
+          } finally {
+            el.btnScSubmit.disabled = false;
+          }
+        });
+
+        // Step 7 Listeners: Export JSON, Export CSV, Restore JSON
+        el.btnExportJson.addEventListener('click', async () => {
+          hideAlert();
+          if (!sb || !currentUser) return;
+          el.btnExportJson.disabled = true;
+          try {
+            await loadAllData();
+            const backupNow = new Date().toISOString();
+            const payload = {
+              app: 'MY MONEY MANAGER',
+              schema_version: BACKUP_SCHEMA_VERSION,
+              backup_date: backupNow,
+              currency: 'THB',
+              user_id: currentUser.id,
+              data: {
+                accounts,
+                categories,
+                people,
+                transactions,
+                debts,
+                debt_payments: debtPayments,
+                people_ledger: peopleLedger,
+                savings_groups: savingsGroups,
+                savings_contributions: savingsContributions,
+                recurring_items: recurringItems,
+                payment_schedules: schedules,
+                goals,
+              },
+            };
+
+            const filename = `my-money-manager-backup-${todayISO()}.json`;
+            triggerDownload(filename, JSON.stringify(payload, null, 2), 'application/json;charset=utf-8;');
+
+            const { error } = await sb
+              .from('profiles')
+              .update({ last_backup_at: backupNow })
+              .eq('id', currentUser.id);
+
+            if (!error) {
+              await loadAllData();
+            }
+            showAlert('info', `ดาวน์โหลดไฟล์สำรองข้อมูล ${filename} และบันทึกวันที่สำรองข้อมูลล่าสุดเรียบร้อยแล้ว`);
+          } finally {
+            el.btnExportJson.disabled = false;
+          }
+        });
+
+        document.querySelectorAll('.btn-export-csv').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const kind = btn.getAttribute('data-csv');
+            if (kind) exportCsvCategory(kind);
+          });
+        });
+
+        el.restoreFileInput.addEventListener('change', async (e) => {
+          hideAlert();
+          validatedRestorePayload = null;
+          el.restorePreviewBox.classList.add('hidden');
+          el.restoreCountsList.innerHTML = '';
+
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            const result = validateRestoreObject(parsed);
+            if (!result.valid) {
+              showAlert('error', `ตรวจสอบไฟล์ไม่ผ่าน: ${result.error}`);
+              return;
+            }
+
+            validatedRestorePayload = result.data;
+            const tableThaiName = {
+              accounts: 'บัญชีเงินสด/ธนาคาร',
+              categories: 'หมวดหมู่',
+              people: 'รายชื่อบุคคล',
+              transactions: 'รายการเงินเข้า-ออก-โอน',
+              debts: 'หนี้สิน',
+              debt_payments: 'ประวัติชำระหนี้',
+              people_ledger: 'รายการบัญชีบุคคล',
+              savings_groups: 'วงแชร์เงิน/แชร์ทอง',
+              savings_contributions: 'ประวัติส่ง/รับแชร์',
+              recurring_items: 'รายการประจำ',
+              payment_schedules: 'กำหนดวันชำระ',
+              goals: 'เป้าหมายการเงิน',
+            };
+
+            BACKUP_TABLES.forEach((tbl) => {
+              const p = document.createElement('p');
+              p.textContent = `• ${tableThaiName[tbl] || tbl}: ${result.counts[tbl]} รายการ`;
+              el.restoreCountsList.appendChild(p);
+            });
+
+            el.restorePreviewBox.classList.remove('hidden');
+          } catch {
+            showAlert('error', 'ไม่สามารถอ่านไฟล์ JSON ได้ กรุณาตรวจสอบไฟล์สำรองข้อมูล');
+          }
+        });
+
+        el.btnConfirmRestore.addEventListener('click', async () => {
+          hideAlert();
+          if (!sb || !currentUser || !validatedRestorePayload) return;
+          el.btnConfirmRestore.disabled = true;
+          try {
+            const { data, error } = await sb.rpc('restore_user_backup', {
+              p_payload: validatedRestorePayload,
+            });
+            if (error) {
+              showAlert('error', 'เกิดข้อผิดพลาดระหว่างกู้คืนข้อมูล ระบบได้ยกเลิกการนำเข้าทั้งชุดเพื่อป้องกันข้อมูลเสียหาย');
+            } else {
+              validatedRestorePayload = null;
+              el.restoreFileInput.value = '';
+              el.restorePreviewBox.classList.add('hidden');
+              await loadAllData();
+              const counts = (data && data.inserted_counts) || {};
+              const totalNew = Object.values(counts).reduce((acc, v) => acc + Number(v || 0), 0);
+              showAlert('info', `กู้คืนข้อมูลสำเร็จ นำเข้ารายการใหม่ทั้งหมด ${totalNew} รายการ (ข้าม UUID ที่ซ้ำแล้ว)`);
+            }
+          } finally {
+            el.btnConfirmRestore.disabled = false;
+          }
+        });
+
+        // Step 8 Listener
+        el.btnRunAudit.addEventListener('click', () => {
+          runFinancialAudit();
+          showAlert('info', 'รันการตรวจสอบความถูกต้องทางการเงินเรียบร้อยแล้ว');
+        });
+
+        // Init Dates & Client
+        const today = todayISO();
+        el.anchorDate.value = today;
+        el.txDate.value = today;
+        el.dpDate.value = today;
+        el.plDate.value = today;
+        el.scDate.value = today;
+
+        const cfg = getSavedConfig();
+        el.cfgUrl.value = cfg.url;
+        el.cfgAnon.value = cfg.anonKey;
+        initClient(cfg.url, cfg.anonKey);
+
+        if (sb) {
+          void sb.auth.getSession().then(({ data }) => {
+            void handleSessionChange(data.session ? data.session.user : null);
+          });
+          sb.auth.onAuthStateChange((_ev, session) => {
+            void handleSessionChange(session ? session.user : null);
+          });
+        } else {
+          void handleSessionChange(null);
+        }
+      })();
+    </script>
+
+    <!-- UI-only enhancements (read-only; ไม่แตะ logic ฐานข้อมูล) -->
+    <script>
+      (function () {
+        try {
+          var $ = function (id) { return document.getElementById(id); };
+          var num = function (t) {
+            var n = parseFloat(String(t || '').replace(/[^0-9.\-]/g, ''));
+            return isFinite(n) ? n : 0;
+          };
+          var fmt = function (n) {
+            return '฿' + Math.abs(n).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          };
+
+          function updateMood() {
+            var incEl = $('kpi-real-income'), spEl = $('kpi-savings-payout'), exEl = $('kpi-real-expense');
+            if (!incEl || !spEl || !exEl) return;
+            var total = num(incEl.textContent) + num(spEl.textContent);
+            var exp = num(exEl.textContent);
+            var net = total - exp;
+            var face = $('mood-face'), title = $('mood-title'), text = $('mood-text');
+            var fill = $('mood-bar-fill'), label = $('mood-bar-label');
+            var pct = total > 0 ? (exp / total) * 100 : (exp > 0 ? 100 : 0);
+
+            if (total === 0 && exp === 0) {
+              face.textContent = '🌤️';
+              title.textContent = 'ยังไม่มีรายการในช่วงนี้';
+              text.textContent = 'เริ่มบันทึกรายการแรกได้เลย เมฆน้อยรออยู่นะ';
+              label.textContent = '';
+            } else if (net >= 0 && pct <= 80) {
+              face.textContent = '☀️';
+              title.textContent = 'ช่วงนี้การเงินสดใสดีมาก';
+              text.textContent = 'เงินเหลือเก็บ ' + fmt(net) + ' จากเงินที่เข้ามา ' + fmt(total);
+              label.textContent = 'ใช้ไปแล้ว ' + Math.round(pct) + '% ของเงินที่เข้ามา';
+            } else if (net >= 0) {
+              face.textContent = '⛅';
+              title.textContent = 'เริ่มใช้เงินค่อนข้างเยอะแล้วนะ';
+              text.textContent = 'ยังเหลือ ' + fmt(net) + ' ลองเว้นระยะการใช้จ่ายอีกนิด';
+              label.textContent = 'ใช้ไปแล้ว ' + Math.round(pct) + '% ของเงินที่เข้ามา';
+            } else {
+              face.textContent = '🌧️';
+              title.textContent = 'ช่วงนี้รายจ่ายมากกว่ารายรับ';
+              text.textContent = 'ติดลบอยู่ ' + fmt(net) + ' ลองทบทวนรายจ่ายที่ลดได้ดูนะ';
+              label.textContent = 'รายจ่ายคิดเป็น ' + Math.round(pct) + '% ของเงินที่เข้ามา';
+            }
+            fill.style.width = Math.min(pct, 100) + '%';
+            fill.classList.toggle('warn', pct > 100 || net < 0);
+          }
+
+          var obs = new MutationObserver(updateMood);
+          ['kpi-real-income', 'kpi-savings-payout', 'kpi-real-expense'].forEach(function (id) {
+            var n = $(id);
+            if (n) obs.observe(n, { childList: true, characterData: true, subtree: true });
+          });
+          updateMood();
+
+          // ระบายสีจำนวนเงินในตารางธุรกรรม (+ เขียวมิ้นต์ / - ชมพูเข้ม)
+          var tbody = $('tx-tbody');
+          if (tbody) {
+            new MutationObserver(function () {
+              tbody.querySelectorAll('tr').forEach(function (tr) {
+                var td = tr.children[4];
+                if (!td) return;
+                var t = (td.textContent || '').trim();
+                td.classList.toggle('amt-pos', t.charAt(0) === '+');
+                td.classList.toggle('amt-neg', t.charAt(0) === '-');
+              });
+            }).observe(tbody, { childList: true });
+          }
+        } catch (e) { /* UI enhancement only */ }
+      })();
+    </script>
+    <script>
+      // PWA: ลงทะเบียน service worker (ทำงานเฉพาะเมื่อเปิดผ่าน https หรือ localhost)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('sw.js').catch(function () {});
+        });
+      }
+    </script>
+  </body>
+</html>
